@@ -1040,13 +1040,13 @@
                 </div>
                 <h1 class="hero-title">Portal Terpadu Dashboard Evaluasi &amp; Keandalan Transmisi</h1>
                 <p class="hero-desc">
-                  Satu pintu akses pemantauan analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
+                  Satu pintu akses pemantauan kinerja 2026, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
                   evaluasi anomali thermovisi, serta trend &amp; AHI MTU di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
                 </p>
               </div>
               <div class="hero-stats">
                 <div class="stat-box">
-                  <div class="stat-value" id="statModuleCount">4</div>
+                  <div class="stat-value" id="statModuleCount">5</div>
                   <div class="stat-label">Modul Dashboard</div>
                 </div>
                 <div class="stat-box">
@@ -1090,6 +1090,23 @@
      * Untuk menambah dashboard baru di masa depan, cukup tambahkan 1 objek di array ini.
      */
     const DASHBOARDS = [
+      {
+        id: 'kinerja',
+        title: 'Pemantauan Kinerja 2026',
+        shortTitle: 'Kinerja 2026',
+        tag: 'KPI & Kinerja',
+        badge: 'KPI',
+        subtitle: 'Monitoring capaian kinerja bulanan, target vs realisasi KPI, dan performa operasional UPT Palembang 2026',
+        url: 'https://ma2n-netizen.github.io/portal-dashboard-upt-palembang/kinerja-plm/',
+        accentGradient: 'linear-gradient(135deg, #003b6f 0%, #0284c7 100%)',
+        iconSvg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+        navIconSvg: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+        features: [
+          'Pemantauan pencapaian nilai & realisasi KPI bulanan 2026',
+          'Perbandingan target vs realisasi per indikator kinerja UPT Palembang',
+          'Visualisasi tren pencapaian kinerja dalam tampilan interaktif'
+        ]
+      },
       {
         id: 'petir',
         title: 'Analisa Petir LDS',
