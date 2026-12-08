@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pemantauan Kinerja 2026 — PT PLN (Persero) UPT Palembang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="data/kinerja_plm_data.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    .nav-tab { transition: all 0.2s ease; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+    }
+    .month-chip { transition: all 0.15s ease; }
+    .month-chip.active {
+      background: linear-gradient(135deg, #005ca9, #008ca8);
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 4px 12px rgba(0, 92, 169, 0.4);
+      font-weight: 700;
+    }
+    .mode-btn.active-val {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+    .mode-btn.active-real {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* TEMA PLN CERAH */
+    body.theme-pln {
+      background: linear-gradient(180deg, #e8f2fc 0%, #f4f8fc 45%, #eef4f9 100%);
+      color: #0f172a;
+    }
+    body.theme-pln header {
+      background: linear-gradient(90deg, #004785 0%, #005ca9 58%, #008ca8 100%) !important;
+      border-bottom: 3px solid #ffd100 !important;
+      box-shadow: 0 4px 20px rgba(0, 82, 155, 0.18);
+    }
+    body.theme-pln .glass-card {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(0, 82, 155, 0.13) !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      backdrop-filter: none;
+    }
+    body.theme-pln main .text-white,
+    body.theme-pln main .text-slate-100,
+    body.theme-pln main .text-slate-200 { color: #0f172a !important; }
+    body.theme-pln main .text-slate-300 { color: #334155 !important; }
+    body.theme-pln main .text-slate-400,
+    body.theme-pln main .text-slate-500 { color: #64748b !important; }
+    body.theme-pln main .bg-slate-900,
+    body.theme-pln main .bg-slate-900\/80,
+    body.theme-pln main .bg-slate-900\/60,
+    body.theme-pln main .bg-slate-800,
+    body.theme-pln main .bg-slate-800\/80 { background-color: #f1f5f9 !important; }
+    body.theme-pln main .border-slate-800,
+    body.theme-pln main .border-slate-700,
+    body.theme-pln main .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    body.theme-pln select,
+    body.theme-pln input[type="search"] {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.theme-pln .month-chip:not(.active) {
+      background-color: #ffffff !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-pln .month-chip:not(.active):hover {
+      background-color: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #00529b !important;
+    }
+    body.theme-pln .nav-tab:not(.active) {
+      background-color: #ffffff !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-pln .nav-tab:not(.active):hover {
+      background-color: #e0f2fe !important;
+      color: #00529b !important;
+    }
+    body.theme-pln .mode-btn:not(.active-val):not(.active-real) {
+      color: #475569 !important;
+    }
+    body.theme-pln tr.kpi-row:hover { background-color: #f0f9ff !important; }
+    body.theme-pln #detail-modal-card {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    body.theme-pln ::-webkit-scrollbar-track { background: #e2e8f0; }
+    body.theme-pln ::-webkit-scrollbar-thumb { background: #94a3b8; }
+  </style>
+</head>
+<body class="theme-pln min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 border-b border-slate-800 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-sky-950 font-black flex items-center justify-center shadow-md text-lg select-none">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            Dashboard Pemantauan Kinerja 2026 — UPT Palembang
+          </h1>
+          <p class="text-xs text-sky-100/90 mt-0.5">
+            PT PLN (Persero) UIP3B Sumatera &bull; Sheet <span class="font-semibold text-amber-300">PLM</span> &bull; Update: <span id="hdr-updated">-</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <a id="btn-open-sheet" href="#" target="_blank" rel="noopener"
+           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5">
+          <span>📊</span> <span>Buka Sheet PLM</span>
+        </a>
+        <button id="btn-toggle-theme" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-sky-950 transition shadow-sm flex items-center gap-1.5">
+          <span id="theme-icon">🌙</span> <span id="theme-label">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+
+    <!-- CONTROLS BAR: MONTH CHIPS + MODE SWITCHER -->
+    <section class="glass-card rounded-2xl p-4 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Periode Pemantauan (s.d. Bulan)</div>
+          <p class="text-xs text-slate-400 mt-0.5">Klik bulan untuk melihat capaian kumulatif &bull; Titik <span class="text-emerald-500 font-bold">●</span> Validasi terisi, <span class="text-amber-500 font-bold">●</span> Realisasi saja</p>
+        </div>
+
+        <!-- Data Source Toggle -->
+        <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button id="btn-mode-validasi" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Validasi (Resmi)
+          </button>
+          <button id="btn-mode-realisasi" type="button" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Realisasi (Inputan)
+          </button>
+        </div>
+      </div>
+
+      <!-- Month Chips -->
+      <div id="month-chips" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2"></div>
+
+      <!-- Smart Alert Banner (when Validasi is empty/incomplete) -->
+      <div id="smart-alert" class="hidden rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">⚠️</span>
+          <div id="smart-alert-text" class="leading-relaxed"></div>
+        </div>
+        <button id="btn-quick-switch-real" type="button"
+                class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm whitespace-nowrap">
+          Lihat Proyeksi Realisasi →
+        </button>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="flex flex-wrap gap-2">
+      <button data-tab="overview" class="nav-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700">
+        📈 Ringkasan Eksekutif
+      </button>
+      <button data-tab="matrix" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700">
+        📋 Matriks 35 Indikator KPI
+      </button>
+      <button data-tab="reliability" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700">
+        ⚡ Keandalan &amp; Proteksi
+      </button>
+      <button data-tab="audit" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 flex items-center gap-1.5">
+        <span>🔍 Kinerja Merah &amp; Audit Data</span>
+        <span id="badge-anom-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <!-- 6 KPI CARDS -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nilai Cap 100%</div>
+          <div id="kpi-score100" class="text-2xl sm:text-3xl font-extrabold text-sky-600 mt-1">0,00</div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="bar-score100" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width:0%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">dari bobot maks 100</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nilai Cap 110%</div>
+          <div id="kpi-score110" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0,00</div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="bar-score110" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width:0%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">dari bobot maks 110</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Status BAIK</div>
+          <div id="kpi-baik" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</div>
+          <div id="kpi-baik-sub" class="text-[11px] text-slate-400 mt-2">Bobot: 0 (&ge;100%)</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-500">HATI-HATI</div>
+          <div id="kpi-hati" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</div>
+          <div id="kpi-hati-sub" class="text-[11px] text-slate-400 mt-2">Bobot: 0 (95–99,9%)</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-500">MASALAH</div>
+          <div id="kpi-masalah" class="text-2xl sm:text-3xl font-extrabold text-rose-500 mt-1">0</div>
+          <div id="kpi-masalah-sub" class="text-[11px] text-slate-400 mt-2">Bobot: 0 (&lt;95%)</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kelengkapan Input</div>
+          <div id="kpi-filled" class="text-2xl sm:text-3xl font-extrabold text-cyan-600 mt-1">0/35</div>
+          <div id="kpi-filled-sub" class="text-[11px] text-slate-400 mt-2">Terisi di kolom aktif</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Tren Total Nilai Kinerja Bulanan (Jan – Des 2026)</h2>
+              <p class="text-xs text-slate-400">Perbandingan Nilai Validasi Resmi vs Proyeksi Realisasi (Capping 100% &amp; 110%)</p>
+            </div>
+          </div>
+          <div class="h-72 relative">
+            <canvas id="chart-monthly-trend"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col">
+          <h2 class="text-sm font-bold text-white">Distribusi Status Indikator</h2>
+          <p id="donut-subtitle" class="text-xs text-slate-400 mb-2">Bulan November — Mode Validasi</p>
+          <div class="h-64 relative flex-1 flex items-center justify-center">
+            <canvas id="chart-status-donut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2">
+          <div class="mb-3">
+            <h2 class="text-sm font-bold text-white">Pencapaian Nilai per Kelompok Indikator (15 Kategori)</h2>
+            <p class="text-xs text-slate-400">Perbandingan Bobot Maksimal vs Nilai Tercapai (Capping 100%)</p>
+          </div>
+          <div class="h-96 relative">
+            <canvas id="chart-group-bar"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Perhatian &amp; Indikator Kritis</h2>
+              <p class="text-xs text-slate-400">Indikator belum mencapai 100% pada periode aktif</p>
+            </div>
+          </div>
+          <div id="critical-list" class="space-y-2.5 overflow-y-auto max-h-96 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATRIX 35 KPI -->
+    <section id="tab-matrix" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Matriks Lengkap 35 Indikator Kinerja Utama + Pengurang TEAM</h2>
+            <p class="text-xs text-slate-400">Klik baris indikator mana saja untuk membuka grafik tren 12 bulan &amp; rincian sub-parameter</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filter-search" type="search" placeholder="Cari indikator..."
+                   class="px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-900 text-white focus:outline-none focus:ring-2 focus:ring-sky-500 w-44" />
+            <select id="filter-group" class="px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-900 text-white focus:outline-none">
+              <option value="ALL">Semua Kategori (15)</option>
+            </select>
+            <select id="filter-status" class="px-3 py-1.5 rounded-lg text-xs border border-slate-700 bg-slate-900 text-white focus:outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="BAIK">BAIK</option>
+              <option value="HATI-HATI">HATI-HATI</option>
+              <option value="MASALAH">MASALAH</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-800/90 text-slate-300 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-3 py-3">Kode</th>
+                <th class="px-3 py-3 min-w-[230px]">Indikator Kinerja</th>
+                <th class="px-2.5 py-3 text-center">Bobot</th>
+                <th class="px-2.5 py-3 text-center">Satuan</th>
+                <th class="px-2.5 py-3 text-center">Polaritas</th>
+                <th class="px-3 py-3 text-right">Target</th>
+                <th class="px-3 py-3 text-right">Realisasi</th>
+                <th class="px-3 py-3 text-right">Validasi</th>
+                <th class="px-3 py-3 text-right">% Cap 100</th>
+                <th class="px-3 py-3 text-right">Nilai 100</th>
+                <th class="px-3 py-3 text-right">Nilai 110</th>
+                <th class="px-3 py-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-800"></tbody>
+            <tfoot id="matrix-tfoot" class="bg-slate-800/90 font-extrabold text-white"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RELIABILITY & PROTECTION DEEP DIVE -->
+    <section id="tab-reliability" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white">Tren TLOF (Kali/100 Kms) — Target vs Realisasi vs Validasi</h2>
+          <p class="text-xs text-slate-400 mb-3">Polaritas Negatif (semakin rendah semakin baik)</p>
+          <div class="h-64 relative"><canvas id="chart-tlof"></canvas></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white">Tren TROF (Kali/Unit) — Target vs Realisasi vs Validasi</h2>
+          <p class="text-xs text-slate-400 mb-3">Polaritas Negatif (semakin rendah semakin baik)</p>
+          <div class="h-64 relative"><canvas id="chart-trof"></canvas></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white">Tren MTTR TL &amp; MTTR TR (Jam/Kali)</h2>
+          <p class="text-xs text-slate-400 mb-3">Kecepatan pemulihan gangguan Transmisi (TL) &amp; Trafo (TR)</p>
+          <div class="h-64 relative"><canvas id="chart-mttr"></canvas></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white">Faktor Ketersediaan: TRAF &amp; CCAF (%)</h2>
+          <p class="text-xs text-slate-400 mb-3">Polaritas Positif — Target TRAF 99,85% &amp; CCAF 99,74%</p>
+          <div class="h-64 relative"><canvas id="chart-avail"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Reliability Sub-metrics Snapshot Cards -->
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white mb-1">Rincian Parameter Pembentuk Keandalan (<span id="rel-month-label">November</span>)</h2>
+        <p class="text-xs text-slate-400 mb-4">Panjang jaringan, jumlah trafo/bay beroperasi, frekuensi padam, dan durasi gangguan</p>
+        <div id="rel-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KINERJA MERAH & AUDIT ANOMALI -->
+    <section id="tab-audit" class="tab-panel hidden space-y-5">
+      <!-- Kinerja Merah -->
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white mb-1">Tindak Lanjut Kinerja Merah (Sheet PLM)</h2>
+        <p class="text-xs text-slate-400 mb-3">Daftar isu kinerja merah dan progres realisasi tindak lanjut</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-800/90 text-slate-300 uppercase text-[10px]">
+              <tr>
+                <th class="px-3 py-2.5">No</th>
+                <th class="px-3 py-2.5">Penyebab / Faktor Mempengaruhi</th>
+                <th class="px-3 py-2.5">Action Plan</th>
+                <th class="px-3 py-2.5">Indikator Terdampak</th>
+                <th class="px-3 py-2.5 text-center">Status</th>
+                <th class="px-3 py-2.5">Progres Bulanan</th>
+              </tr>
+            </thead>
+            <tbody id="km-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Anomali -->
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white mb-1">Audit Kualitas &amp; Anomali Input Data Sheet PLM</h2>
+        <p class="text-xs text-slate-400 mb-3">Deteksi otomatis sel kosong validasi, pemisah desimal titik/koma, simbol %, dan nilai ekstrem untuk percepatan perbaikan di Google Sheets</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-800/90 text-slate-300 uppercase text-[10px]">
+              <tr>
+                <th class="px-3 py-2.5">Level</th>
+                <th class="px-3 py-2.5">Bulan</th>
+                <th class="px-3 py-2.5">Sel Sheet</th>
+                <th class="px-3 py-2.5">Indikator</th>
+                <th class="px-3 py-2.5">Kolom</th>
+                <th class="px-3 py-2.5">Nilai Tercatat</th>
+                <th class="px-3 py-2.5">Keterangan Temuan</th>
+              </tr>
+            </thead>
+            <tbody id="anom-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-slate-500 border-t border-slate-800/40">
+    Dashboard Pemantauan Kinerja UP 2026 &bull; PT PLN (Persero) UPT Palembang &bull; Jalankan <code>UPDATE_DATA_GSHEET.bat</code> untuk sinkronisasi data terbaru dari Google Sheets.
+  </footer>
+
+  <!-- DETAIL MODAL (12-MONTH TREND FOR ANY KPI) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div id="detail-modal-card" class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+        <div>
+          <div id="modal-group" class="text-[11px] font-bold uppercase tracking-wider text-sky-500"></div>
+          <h3 id="modal-title" class="text-base font-extrabold mt-0.5"></h3>
+          <div id="modal-meta" class="text-xs text-slate-400 mt-1"></div>
+        </div>
+        <button id="modal-close" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-600 hover:text-white transition">✕ Tutup</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+        <div class="h-64 relative">
+          <canvas id="chart-modal-kpi"></canvas>
+        </div>
+        <div id="modal-submetrics" class="space-y-2"></div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-[11px] text-right border-collapse">
+            <thead class="bg-slate-800/80 text-slate-300">
+              <tr>
+                <th class="px-2.5 py-2 text-left">Bulan</th>
+                <th class="px-2.5 py-2">Target</th>
+                <th class="px-2.5 py-2">Realisasi</th>
+                <th class="px-2.5 py-2">Validasi</th>
+                <th class="px-2.5 py-2">% Cap 100 (Val)</th>
+                <th class="px-2.5 py-2">% Cap 100 (Real)</th>
+              </tr>
+            </thead>
+            <tbody id="modal-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = window.KINERJA_PLM_DATA;
+    if (!DATA) {
+      alert("File data/kinerja_plm_data.js tidak ditemukan! Jalankan UPDATE_DATA_GSHEET.bat terlebih dahulu.");
+    }
+
+    Chart.register(ChartDataLabels);
+
+    const state = {
+      monthIdx: DATA.meta.activeMonth || 11,
+      mode: "validasi", // 'validasi' | 'realisasi'
+      tab: "overview",
+      theme: "pln",
+      search: "",
+      group: "ALL",
+      status: "ALL",
+    };
+
+    const charts = {};
+
+    function getMonthObj(idx) {
+      return DATA.months.find(m => m.idx === idx) || DATA.months[10];
+    }
+
+    function fmtNum(val, dec = 2) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "-";
+      return val.toLocaleString("id-ID", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtSmart(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "-";
+      if (Math.abs(val) >= 100) return fmtNum(val, 2);
+      if (Math.abs(val) > 0 && Math.abs(val) < 1) return fmtNum(val, 4);
+      return fmtNum(val, 2);
+    }
+
+    // Exact replica of Google Sheets PLM formulas
+    function calcKpi(ind, monthKey, mode) {
+      const m = ind.monthly[monthKey] || { t: null, r: null, v: null };
+      const target = m.t;
+      const rawVal = mode === "validasi" ? m.v : m.r;
+      const isFilled = rawVal !== null && rawVal !== undefined;
+      const val = isFilled ? rawVal : 0; // Sheets treats empty cell as 0 in formulas
+
+      if (ind.polarity === "PENALTY") {
+        return { target, rawVal, val, isFilled, pct100: null, val100: 0, pct110: null, val110: 0, status: "-" };
+      }
+      if (target === null || target === undefined) {
+        return { target, rawVal, val, isFilled, pct100: null, val100: 0, pct110: null, val110: 0, status: "-" };
+      }
+
+      let rawPct = 0;
+      if (ind.polarity === "NEG") {
+        if (target === 0 && val !== 0) rawPct = 0;
+        else if (target === 0 && val === 0) rawPct = 100;
+        else rawPct = (2 - (val / target)) * 100;
+      } else {
+        if (target === 0 && val > 0) rawPct = 110;
+        else if (target === 0 && val === 0) rawPct = 100;
+        else rawPct = (val / target) * 100;
+      }
+
+      const pct100 = Math.max(0, Math.min(100, rawPct));
+      const pct110 = Math.max(0, Math.min(110, rawPct));
+      const val100 = (pct100 * ind.bobot) / 100;
+      let val110 = (pct110 * ind.bobot) / 100;
+      // Row 12 (TLOF) special formula: IF(M12>=110, M12*D12/100, L12)
+      if (ind.row === 12 && pct110 < 110) val110 = val100;
+
+      let status = "MASALAH";
+      if (pct110 >= 100) status = "BAIK";
+      else if (pct110 > 95) status = "HATI-HATI";
+
+      return { target, rawVal, val, isFilled, pct100, val100, pct110, val110, status };
+    }
+
+    function calcMonthTotals(monthKey, mode) {
+      let score100 = 0, score110 = 0, baik = 0, hati = 0, masalah = 0;
+      let bobotBaik = 0, bobotHati = 0, bobotMasalah = 0, filled = 0, totalScored = 0;
+      DATA.indicators.forEach(ind => {
+        if (ind.polarity === "PENALTY") return;
+        totalScored++;
+        const c = calcKpi(ind, monthKey, mode);
+        score100 += c.val100;
+        score110 += c.val110;
+        if (c.isFilled) filled++;
+        if (c.status === "BAIK") { baik++; bobotBaik += ind.bobot; }
+        else if (c.status === "HATI-HATI") { hati++; bobotHati += ind.bobot; }
+        else { masalah++; bobotMasalah += ind.bobot; }
+      });
+      return { score100, score110, baik, hati, masalah, bobotBaik, bobotHati, bobotMasalah, filled, totalScored };
+    }
+
+    function isDark() {
+      return state.theme === "dark";
+    }
+
+    function chartTextColor() {
+      return isDark() ? "#cbd5e1" : "#334155";
+    }
+
+    function chartGridColor() {
+      return isDark() ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+    }
+
+    function destroyChart(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+    }
+
+    // INIT STATIC ELEMENTS
+    function initStatic() {
+      document.getElementById("hdr-updated").textContent = DATA.meta.updatedAt;
+      document.getElementById("btn-open-sheet").href = DATA.meta.sheetUrl;
+      document.getElementById("badge-anom-count").textContent = DATA.anomalies.length;
+
+      // Populate group filter
+      const groupSel = document.getElementById("filter-group");
+      const seen = new Set();
+      DATA.indicators.forEach(ind => {
+        if (!seen.has(ind.groupNo)) {
+          seen.add(ind.groupNo);
+          const opt = document.createElement("option");
+          opt.value = ind.groupNo;
+          opt.textContent = `${ind.groupNo}. ${ind.groupName}`;
+          groupSel.appendChild(opt);
+        }
+      });
+
+      // Theme toggle
+      document.getElementById("btn-toggle-theme").addEventListener("click", () => {
+        state.theme = state.theme === "pln" ? "dark" : "pln";
+        document.body.classList.toggle("theme-pln", state.theme === "pln");
+        document.getElementById("theme-icon").textContent = state.theme === "pln" ? "🌙" : "☀️";
+        document.getElementById("theme-label").textContent = state.theme === "pln" ? "Mode Gelap" : "Tema PLN Cerah";
+        renderAll();
+      });
+
+      // Mode buttons
+      document.getElementById("btn-mode-validasi").addEventListener("click", () => {
+        state.mode = "validasi";
+        renderAll();
+      });
+      document.getElementById("btn-mode-realisasi").addEventListener("click", () => {
+        state.mode = "realisasi";
+        renderAll();
+      });
+      document.getElementById("btn-quick-switch-real").addEventListener("click", () => {
+        state.mode = "realisasi";
+        renderAll();
+      });
+
+      // Tabs
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${state.tab}`));
+          renderActiveTabCharts();
+        });
+      });
+
+      // Matrix filters
+      document.getElementById("filter-search").addEventListener("input", e => {
+        state.search = e.target.value.toLowerCase();
+        renderMatrix();
+      });
+      document.getElementById("filter-group").addEventListener("change", e => {
+        state.group = e.target.value;
+        renderMatrix();
+      });
+      document.getElementById("filter-status").addEventListener("change", e => {
+        state.status = e.target.value;
+        renderMatrix();
+      });
+
+      // Modal close
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      document.getElementById("detail-modal").addEventListener("click", e => {
+        if (e.target.id === "detail-modal") closeModal();
+      });
+    }
+
+    function renderMonthChips() {
+      const container = document.getElementById("month-chips");
+      container.innerHTML = "";
+      DATA.months.forEach(m => {
+        const valT = calcMonthTotals(m.key, "validasi");
+        const realT = calcMonthTotals(m.key, "realisasi");
+        let dotColor = "bg-slate-400";
+        if (valT.filled >= 30) dotColor = "bg-emerald-500";
+        else if (realT.filled >= 10) dotColor = "bg-amber-400";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `month-chip px-2 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 ${
+          m.idx === state.monthIdx ? "active" : "border-slate-700 bg-slate-800/70 text-slate-300"
+        }`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${m.short}</span>`;
+        btn.addEventListener("click", () => {
+          state.monthIdx = m.idx;
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderModeAndAlert() {
+      const btnVal = document.getElementById("btn-mode-validasi");
+      const btnReal = document.getElementById("btn-mode-realisasi");
+      btnVal.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.mode === "validasi" ? "active-val" : "text-slate-400"}`;
+      btnReal.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.mode === "realisasi" ? "active-real" : "text-slate-400"}`;
+
+      const mObj = getMonthObj(state.monthIdx);
+      const valT = calcMonthTotals(mObj.key, "validasi");
+      const realT = calcMonthTotals(mObj.key, "realisasi");
+
+      const alertBox = document.getElementById("smart-alert");
+      const alertText = document.getElementById("smart-alert-text");
+      const quickBtn = document.getElementById("btn-quick-switch-real");
+
+      if (state.mode === "validasi" && valT.filled === 0 && realT.filled > 0) {
+        alertBox.className = "rounded-xl px-4 py-3 border border-amber-400/50 bg-amber-500/15 text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs";
+        alertText.innerHTML = `<strong>Kolom VALIDASI ${mObj.name} masih kosong (0/${valT.totalScored})</strong>, sehingga skor resmi sementara hanya <strong>${fmtNum(valT.score100)}</strong> (hanya indikator polaritas negatif yang terbaca BAIK). Sementara kolom <strong>REALISASI</strong> sudah terisi <strong>${realT.filled}/${realT.totalScored}</strong> indikator dengan proyeksi skor <strong>${fmtNum(realT.score100)}</strong> (Cap 100%) / <strong>${fmtNum(realT.score110)}</strong> (Cap 110%).`;
+        quickBtn.classList.remove("hidden");
+      } else if (state.mode === "validasi" && valT.filled > 0 && valT.filled < realT.filled) {
+        alertBox.className = "rounded-xl px-4 py-3 border border-sky-400/50 bg-sky-500/10 text-sky-900 dark:text-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs";
+        alertText.innerHTML = `<strong>Validasi ${mObj.name} terisi ${valT.filled}/${valT.totalScored} indikator</strong> (${realT.filled - valT.filled} indikator sudah terisi Realisasi namun belum divalidasi).`;
+        quickBtn.classList.remove("hidden");
+      } else if (state.mode === "realisasi") {
+        alertBox.className = "rounded-xl px-4 py-3 border border-emerald-400/50 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs";
+        alertText.innerHTML = `Menampilkan <strong>Mode REALISASI (Inputan Unit)</strong> untuk bulan <strong>${mObj.name} 2026</strong>. Skor resmi yang diakui UIP3B Sumatera tetap mengacu pada kolom <strong>VALIDASI</strong>.`;
+        quickBtn.classList.add("hidden");
+      } else {
+        alertBox.classList.add("hidden");
+      }
+    }
+
+    function renderOverview() {
+      const mObj = getMonthObj(state.monthIdx);
+      const t = calcMonthTotals(mObj.key, state.mode);
+
+      document.getElementById("kpi-score100").textContent = fmtNum(t.score100);
+      document.getElementById("bar-score100").style.width = `${Math.min(100, t.score100)}%`;
+      document.getElementById("kpi-score110").textContent = fmtNum(t.score110);
+      document.getElementById("bar-score110").style.width = `${Math.min(100, (t.score110 / 110) * 100)}%`;
+
+      document.getElementById("kpi-baik").textContent = t.baik;
+      document.getElementById("kpi-baik-sub").textContent = `Bobot: ${fmtNum(t.bobotBaik, 0)} (≥100%)`;
+      document.getElementById("kpi-hati").textContent = t.hati;
+      document.getElementById("kpi-hati-sub").textContent = `Bobot: ${fmtNum(t.bobotHati, 0)} (95–99,9%)`;
+      document.getElementById("kpi-masalah").textContent = t.masalah;
+      document.getElementById("kpi-masalah-sub").textContent = `Bobot: ${fmtNum(t.bobotMasalah, 0)} (<95%)`;
+      document.getElementById("kpi-filled").textContent = `${t.filled}/${t.totalScored}`;
+      document.getElementById("kpi-filled-sub").textContent = `Kolom ${state.mode === "validasi" ? "Validasi" : "Realisasi"} ${mObj.short}`;
+
+      // 1. Monthly Trend Chart
+      destroyChart("monthlyTrend");
+      const labels = DATA.months.map(m => m.short);
+      const val100Series = DATA.months.map(m => {
+        const res = calcMonthTotals(m.key, "validasi");
+        return res.filled > 0 ? Number(res.score100.toFixed(2)) : null;
+      });
+      const val110Series = DATA.months.map(m => {
+        const res = calcMonthTotals(m.key, "validasi");
+        return res.filled > 0 ? Number(res.score110.toFixed(2)) : null;
+      });
+      const real100Series = DATA.months.map(m => {
+        const res = calcMonthTotals(m.key, "realisasi");
+        return res.filled > 0 ? Number(res.score100.toFixed(2)) : null;
+      });
+
+      charts.monthlyTrend = new Chart(document.getElementById("chart-monthly-trend"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Validasi (Cap 110%)",
+              data: val110Series,
+              borderColor: "#6366f1",
+              backgroundColor: "rgba(99,102,241,0.12)",
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 4,
+              fill: false,
+            },
+            {
+              label: "Validasi (Cap 100%)",
+              data: val100Series,
+              borderColor: "#0284c7",
+              backgroundColor: "rgba(2,132,199,0.12)",
+              borderWidth: 3,
+              tension: 0.3,
+              pointRadius: 4.5,
+              fill: true,
+            },
+            {
+              label: "Realisasi Inputan (Cap 100%)",
+              data: real100Series,
+              borderColor: "#10b981",
+              borderDash: [5, 5],
+              borderWidth: 2.2,
+              tension: 0.3,
+              pointRadius: 3.5,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: { display: false },
+            legend: { labels: { color: chartTextColor(), font: { size: 11, weight: "600" } } },
+          },
+          scales: {
+            x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            y: { min: 0, max: 115, ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+          },
+        },
+      });
+
+      // 2. Status Donut
+      document.getElementById("donut-subtitle").textContent = `Bulan ${mObj.name} — Mode ${state.mode === "validasi" ? "Validasi Resmi" : "Realisasi Inputan"}`;
+      destroyChart("statusDonut");
+      charts.statusDonut = new Chart(document.getElementById("chart-status-donut"), {
+        type: "doughnut",
+        data: {
+          labels: ["BAIK (≥100%)", "HATI-HATI (95–99,9%)", "MASALAH (<95%)"],
+          datasets: [{
+            data: [t.baik, t.hati, t.masalah],
+            backgroundColor: ["#10b981", "#f59e0b", "#f43f5e"],
+            borderWidth: 2,
+            borderColor: isDark() ? "#1e293b" : "#ffffff",
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "bottom", labels: { color: chartTextColor(), font: { size: 11 } } },
+            datalabels: {
+              color: "#ffffff",
+              font: { weight: "bold", size: 12 },
+              formatter: v => v > 0 ? v : "",
+            },
+          },
+        },
+      });
+
+      // 3. Group Bar Chart
+      const groupMap = new Map();
+      DATA.indicators.forEach(ind => {
+        if (ind.polarity === "PENALTY") return;
+        const c = calcKpi(ind, mObj.key, state.mode);
+        if (!groupMap.has(ind.groupNo)) {
+          groupMap.set(ind.groupNo, { label: `${ind.groupNo}. ${ind.groupName}`, maxBobot: 0, achieved: 0 });
+        }
+        const g = groupMap.get(ind.groupNo);
+        g.maxBobot += ind.bobot;
+        g.achieved += c.val100;
+      });
+      const groups = Array.from(groupMap.values());
+
+      destroyChart("groupBar");
+      charts.groupBar = new Chart(document.getElementById("chart-group-bar"), {
+        type: "bar",
+        data: {
+          labels: groups.map(g => g.label.length > 30 ? g.label.slice(0, 29) + "…" : g.label),
+          datasets: [
+            {
+              label: "Bobot Maksimal",
+              data: groups.map(g => Number(g.maxBobot.toFixed(2))),
+              backgroundColor: isDark() ? "rgba(148,163,184,0.28)" : "rgba(148,163,184,0.35)",
+              borderRadius: 4,
+            },
+            {
+              label: "Nilai Tercapai (Cap 100%)",
+              data: groups.map(g => Number(g.achieved.toFixed(2))),
+              backgroundColor: groups.map(g => g.achieved >= g.maxBobot * 0.999 ? "#10b981" : (g.achieved >= g.maxBobot * 0.95 ? "#f59e0b" : "#f43f5e")),
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            datalabels: { display: false },
+            legend: { labels: { color: chartTextColor(), font: { size: 11 } } },
+          },
+          scales: {
+            x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            y: { ticks: { color: chartTextColor(), font: { size: 10.5 } }, grid: { display: false } },
+          },
+        },
+      });
+
+      // 4. Critical List
+      const critContainer = document.getElementById("critical-list");
+      const crits = DATA.indicators
+        .filter(ind => ind.polarity !== "PENALTY")
+        .map(ind => ({ ind, c: calcKpi(ind, mObj.key, state.mode) }))
+        .filter(x => x.c.status !== "BAIK")
+        .sort((a, b) => b.ind.bobot - a.ind.bobot);
+
+      if (crits.length === 0) {
+        critContainer.innerHTML = `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-xs font-semibold text-center">🎉 Seluruh 35 indikator berstatus BAIK (≥100%) pada periode ${mObj.name} (${state.mode})!</div>`;
+      } else {
+        critContainer.innerHTML = crits.map(({ ind, c }) => {
+          const badge = c.status === "HATI-HATI"
+            ? "bg-amber-500/15 text-amber-600 border-amber-500/30"
+            : "bg-rose-500/15 text-rose-600 border-rose-500/30";
+          return `
+            <div onclick="openModal(${ind.row})" class="cursor-pointer p-3 rounded-xl border border-slate-800 hover:border-sky-500/50 transition bg-slate-900/60">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-xs font-bold leading-snug">${ind.code} ${ind.name}</div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${badge}">${c.status}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>Target: <strong>${fmtSmart(c.target)}</strong> &bull; ${state.mode === "validasi" ? "Val" : "Real"}: <strong>${c.isFilled ? fmtSmart(c.rawVal) : "(kosong)"}</strong></span>
+                <span class="font-bold text-rose-500">${fmtNum(c.pct100, 1)}%</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderMatrix() {
+      const mObj = getMonthObj(state.monthIdx);
+      const tbody = document.getElementById("matrix-tbody");
+      const tfoot = document.getElementById("matrix-tfoot");
+
+      let sumBobot = 0, sumVal100 = 0, sumVal110 = 0;
+      const rowsHtml = [];
+
+      DATA.indicators.forEach(ind => {
+        const c = calcKpi(ind, mObj.key, state.mode);
+        const m = ind.monthly[mObj.key] || {};
+
+        if (state.group !== "ALL" && ind.groupNo !== state.group) return;
+        if (state.status !== "ALL" && c.status !== state.status) return;
+        if (state.search && !(`${ind.code} ${ind.name} ${ind.groupName}`.toLowerCase().includes(state.search))) return;
+
+        if (ind.polarity !== "PENALTY") {
+          sumBobot += ind.bobot;
+          sumVal100 += c.val100;
+          sumVal110 += c.val110;
+        }
+
+        const polBadge = ind.polarity === "NEG"
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-600">↓ Negatif</span>`
+          : ind.polarity === "PENALTY"
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-600">Pengurang</span>`
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-600">↑ Positif</span>`;
+
+        let stBadge = `<span class="text-slate-400">-</span>`;
+        if (c.status === "BAIK") stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 border border-emerald-500/30">BAIK</span>`;
+        else if (c.status === "HATI-HATI") stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-600 border border-amber-500/30">HATI-HATI</span>`;
+        else if (c.status === "MASALAH") stBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 border border-rose-500/30">MASALAH</span>`;
+
+        const realDisp = m.r !== null && m.r !== undefined ? fmtSmart(m.r) : `<span class="text-slate-400 italic">kosong</span>`;
+        const valDisp = m.v !== null && m.v !== undefined ? fmtSmart(m.v) : `<span class="text-rose-400 italic">kosong</span>`;
+
+        rowsHtml.push(`
+          <tr onclick="openModal(${ind.row})" class="kpi-row cursor-pointer hover:bg-slate-800/60 transition">
+            <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400">${ind.code}</td>
+            <td class="px-3 py-2.5">
+              <div class="font-semibold">${ind.name}</div>
+              <div class="text-[10px] text-slate-400">${ind.groupNo}. ${ind.groupName}</div>
+            </td>
+            <td class="px-2.5 py-2.5 text-center font-bold">${ind.bobotLabel}</td>
+            <td class="px-2.5 py-2.5 text-center text-slate-400">${ind.unit}</td>
+            <td class="px-2.5 py-2.5 text-center">${polBadge}</td>
+            <td class="px-3 py-2.5 text-right font-medium">${fmtSmart(m.t)}</td>
+            <td class="px-3 py-2.5 text-right ${state.mode === "realisasi" ? "font-bold text-emerald-600" : ""}">${realDisp}</td>
+            <td class="px-3 py-2.5 text-right ${state.mode === "validasi" ? "font-bold text-sky-600" : ""}">${valDisp}</td>
+            <td class="px-3 py-2.5 text-right font-semibold">${c.pct100 !== null ? fmtNum(c.pct100, 1) + "%" : "-"}</td>
+            <td class="px-3 py-2.5 text-right font-bold">${ind.polarity !== "PENALTY" ? fmtNum(c.val100) : "-"}</td>
+            <td class="px-3 py-2.5 text-right font-bold">${ind.polarity !== "PENALTY" ? fmtNum(c.val110) : "-"}</td>
+            <td class="px-3 py-2.5 text-center">${stBadge}</td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rowsHtml.join("") || `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">Tidak ada indikator yang cocok dengan filter.</td></tr>`;
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="px-3 py-3">TOTAL (Indikator Terfilter)</td>
+          <td class="px-2.5 py-3 text-center">${fmtNum(sumBobot, 0)}</td>
+          <td colspan="6"></td>
+          <td class="px-3 py-3 text-right text-sky-500">${fmtNum(sumVal100)}</td>
+          <td class="px-3 py-3 text-right text-indigo-500">${fmtNum(sumVal110)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function renderReliability() {
+      const mObj = getMonthObj(state.monthIdx);
+      document.getElementById("rel-month-label").textContent = `${mObj.name} 2026`;
+      const labels = DATA.months.map(m => m.short);
+
+      const byRow = r => DATA.indicators.find(i => i.row === r);
+      const seriesOf = (ind, field) => DATA.months.map(m => ind.monthly[m.key]?.[field] ?? null);
+
+      function makeTripleChart(canvasId, chartKey, ind) {
+        destroyChart(chartKey);
+        charts[chartKey] = new Chart(document.getElementById(canvasId), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "Target", data: seriesOf(ind, "t"), borderColor: "#f59e0b", borderDash: [5, 5], borderWidth: 2, pointRadius: 2.5, tension: 0.2 },
+              { label: "Realisasi", data: seriesOf(ind, "r"), borderColor: "#10b981", borderWidth: 2.5, pointRadius: 3.5, tension: 0.25 },
+              { label: "Validasi", data: seriesOf(ind, "v"), borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,0.1)", fill: true, borderWidth: 2.5, pointRadius: 4, tension: 0.25 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { datalabels: { display: false }, legend: { labels: { color: chartTextColor(), font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+              y: { beginAtZero: true, ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            },
+          },
+        });
+      }
+
+      makeTripleChart("chart-tlof", "tlof", byRow(12));
+      makeTripleChart("chart-trof", "trof", byRow(15));
+
+      // MTTR TL & TR combined
+      const mttrTl = byRow(21), mttrTr = byRow(24);
+      destroyChart("mttr");
+      charts.mttr = new Chart(document.getElementById("chart-mttr"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Target MTTR TL (8,34)", data: seriesOf(mttrTl, "t"), borderColor: "#f59e0b", borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+            { label: "Realisasi MTTR TL", data: seriesOf(mttrTl, "r"), borderColor: "#0284c7", borderWidth: 2.5, pointRadius: 3.5, tension: 0.25 },
+            { label: "Realisasi MTTR TR", data: seriesOf(mttrTr, "r"), borderColor: "#8b5cf6", borderWidth: 2.5, pointRadius: 3.5, tension: 0.25 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { datalabels: { display: false }, legend: { labels: { color: chartTextColor(), font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            y: { beginAtZero: true, ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+          },
+        },
+      });
+
+      // TRAF & CCAF
+      const traf = byRow(34), ccaf = byRow(35);
+      destroyChart("avail");
+      charts.avail = new Chart(document.getElementById("chart-avail"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Target TRAF (99,85%)", data: seriesOf(traf, "t"), borderColor: "#f59e0b", borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+            { label: "Realisasi TRAF", data: seriesOf(traf, "r"), borderColor: "#10b981", borderWidth: 2.5, pointRadius: 3.5, tension: 0.25 },
+            { label: "Realisasi CCAF", data: seriesOf(ccaf, "r"), borderColor: "#0284c7", borderWidth: 2.5, pointRadius: 3.5, tension: 0.25 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { datalabels: { display: false }, legend: { labels: { color: chartTextColor(), font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            y: { min: 99.6, max: 100.05, ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+          },
+        },
+      });
+
+      // Sub-metric cards for 7 reliability KPIs
+      const relRows = [12, 15, 18, 21, 24, 27, 30];
+      document.getElementById("rel-cards").innerHTML = relRows.map(r => {
+        const ind = byRow(r);
+        const m = ind.monthly[mObj.key] || {};
+        const subs = (ind.subMetrics || []).map(sm => {
+          const smM = sm.monthly[mObj.key] || {};
+          const vShow = state.mode === "validasi" && smM.v !== null ? smM.v : smM.r;
+          return `<div class="flex justify-between text-[11px] py-1 border-t border-slate-800/60">
+            <span class="text-slate-400 truncate pr-2">${sm.name}</span>
+            <span class="font-bold whitespace-nowrap">${fmtSmart(vShow)} ${sm.unit}</span>
+          </div>`;
+        }).join("");
+
+        return `
+          <div onclick="openModal(${ind.row})" class="cursor-pointer rounded-xl p-3.5 border border-slate-800 bg-slate-900/50 hover:border-sky-500/50 transition">
+            <div class="text-xs font-extrabold text-sky-600">${ind.name.split("(")[0].trim()}</div>
+            <div class="flex items-baseline justify-between mt-1 mb-2">
+              <span class="text-xl font-black">${fmtSmart(state.mode === "validasi" && m.v !== null ? m.v : m.r)}</span>
+              <span class="text-[11px] text-slate-400">Target: ${fmtSmart(m.t)} ${ind.unit}</span>
+            </div>
+            ${subs}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAudit() {
+      // Kinerja Merah
+      const kmBody = document.getElementById("km-tbody");
+      if (!DATA.kinerjaMerah || DATA.kinerjaMerah.length === 0) {
+        kmBody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada catatan Kinerja Merah.</td></tr>`;
+      } else {
+        kmBody.innerHTML = DATA.kinerjaMerah.map(item => {
+          const progBadges = Object.entries(item.progress || {})
+            .map(([k, v]) => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-emerald-500/15 text-emerald-600 font-bold text-[10px]">${k.toUpperCase()}: ${v}</span>`)
+            .join("");
+          const stCls = item.status.toUpperCase() === "CLOSE"
+            ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
+            : "bg-rose-500/15 text-rose-600 border-rose-500/30";
+          return `
+            <tr>
+              <td class="px-3 py-2.5 font-bold">${item.no}</td>
+              <td class="px-3 py-2.5 font-semibold">${item.penyebab}</td>
+              <td class="px-3 py-2.5">${item.action}</td>
+              <td class="px-3 py-2.5 font-semibold text-sky-600">${item.indikator}</td>
+              <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${stCls}">${item.status}</span></td>
+              <td class="px-3 py-2.5">${progBadges || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Anomalies
+      const anomBody = document.getElementById("anom-tbody");
+      if (!DATA.anomalies || DATA.anomalies.length === 0) {
+        anomBody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-emerald-600 font-semibold">Tidak ditemukan anomali format data!</td></tr>`;
+      } else {
+        anomBody.innerHTML = DATA.anomalies.map(a => {
+          const sevCls = a.severity === "critical"
+            ? "bg-rose-500 text-white"
+            : a.severity === "warning"
+              ? "bg-amber-500/20 text-amber-600 border border-amber-500/40"
+              : "bg-sky-500/15 text-sky-600 border border-sky-500/30";
+          const sevLabel = a.severity === "critical" ? "KRITIS" : (a.severity === "warning" ? "FORMAT" : "KOSONG");
+          return `
+            <tr>
+              <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${sevCls}">${sevLabel}</span></td>
+              <td class="px-3 py-2.5 font-semibold">${a.month}</td>
+              <td class="px-3 py-2.5 font-mono font-bold text-sky-600">${a.cell}</td>
+              <td class="px-3 py-2.5 font-medium">${a.indicator}</td>
+              <td class="px-3 py-2.5">${a.column}</td>
+              <td class="px-3 py-2.5 font-mono text-rose-500">${a.value}</td>
+              <td class="px-3 py-2.5 text-slate-400">${a.issue}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // MODAL
+    window.openModal = function(rowNum) {
+      const ind = DATA.indicators.find(i => i.row === rowNum);
+      if (!ind) return;
+      document.getElementById("modal-group").textContent = `${ind.groupNo}. ${ind.groupName}`;
+      document.getElementById("modal-title").textContent = `${ind.code} ${ind.name}`;
+      document.getElementById("modal-meta").textContent = `Bobot: ${ind.bobotLabel} | Satuan: ${ind.unit || "-"} | Polaritas: ${ind.polarity} | Target 2026: ${ind.target2026 || "-"}`;
+
+      const labels = DATA.months.map(m => m.short);
+      destroyChart("modalKpi");
+      charts.modalKpi = new Chart(document.getElementById("chart-modal-kpi"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Target", data: DATA.months.map(m => ind.monthly[m.key]?.t ?? null), borderColor: "#f59e0b", borderDash: [5, 5], borderWidth: 2, pointRadius: 3 },
+            { label: "Realisasi", data: DATA.months.map(m => ind.monthly[m.key]?.r ?? null), borderColor: "#10b981", borderWidth: 2.5, pointRadius: 4, tension: 0.2 },
+            { label: "Validasi", data: DATA.months.map(m => ind.monthly[m.key]?.v ?? null), borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,0.12)", fill: true, borderWidth: 2.5, pointRadius: 4, tension: 0.2 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { datalabels: { display: false }, legend: { labels: { color: chartTextColor(), font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+            y: { ticks: { color: chartTextColor() }, grid: { color: chartGridColor() } },
+          },
+        },
+      });
+
+      // Submetrics
+      const subBox = document.getElementById("modal-submetrics");
+      if (ind.subMetrics && ind.subMetrics.length > 0) {
+        const mObj = getMonthObj(state.monthIdx);
+        subBox.innerHTML = `<div class="text-xs font-bold text-sky-600">Sub-Parameter (${mObj.name}):</div>` +
+          ind.subMetrics.map(sm => {
+            const smM = sm.monthly[mObj.key] || {};
+            return `<div class="flex justify-between text-xs px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-800">
+              <span>${sm.name}</span>
+              <span class="font-bold">Target: ${fmtSmart(smM.t)} | Real: ${fmtSmart(smM.r)} | Val: ${fmtSmart(smM.v)} ${sm.unit}</span>
+            </div>`;
+          }).join("");
+      } else {
+        subBox.innerHTML = "";
+      }
+
+      // Monthly table
+      document.getElementById("modal-tbody").innerHTML = DATA.months.map(m => {
+        const mm = ind.monthly[m.key] || {};
+        const cVal = calcKpi(ind, m.key, "validasi");
+        const cReal = calcKpi(ind, m.key, "realisasi");
+        return `
+          <tr class="${m.idx === state.monthIdx ? "bg-sky-500/15 font-bold" : ""}">
+            <td class="px-2.5 py-1.5 text-left">${m.name}</td>
+            <td class="px-2.5 py-1.5">${fmtSmart(mm.t)}</td>
+            <td class="px-2.5 py-1.5">${fmtSmart(mm.r)}</td>
+            <td class="px-2.5 py-1.5">${fmtSmart(mm.v)}</td>
+            <td class="px-2.5 py-1.5">${cVal.isFilled && cVal.pct100 !== null ? fmtNum(cVal.pct100, 1) + "%" : "-"}</td>
+            <td class="px-2.5 py-1.5">${cReal.isFilled && cReal.pct100 !== null ? fmtNum(cReal.pct100, 1) + "%" : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    function closeModal() {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderActiveTabCharts() {
+      if (state.tab === "overview") renderOverview();
+      else if (state.tab === "matrix") renderMatrix();
+      else if (state.tab === "reliability") renderReliability();
+      else if (state.tab === "audit") renderAudit();
+    }
+
+    function renderAll() {
+      renderMonthChips();
+      renderModeAndAlert();
+      renderActiveTabCharts();
+    }
+
+    initStatic();
+    renderAll();
+  </script>
+</body>
+</html>
