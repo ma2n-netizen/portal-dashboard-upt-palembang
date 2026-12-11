@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fault Locator &amp; Peta Transmisi — PT PLN (Persero) UPT Palembang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data/towers_data.js"></script>
+  <style>
+    :root {
+      --pln-navy: #002b54;
+      --pln-blue-dark: #003b6f;
+      --pln-blue: #005f9e;
+      --pln-cyan: #00a2b9;
+      --pln-yellow: #fff200;
+      --pln-gold: #f59e0b;
+      --pln-red: #ed1c24;
+      --kv275: #ef4444;
+      --kv150: #0284c7;
+      --kv70: #10b981;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --panel-w: 410px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* ============ LEFT PANEL ============ */
+    .panel {
+      width: var(--panel-w);
+      min-width: var(--panel-w);
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 20;
+      box-shadow: 4px 0 20px rgba(0, 43, 84, 0.08);
+    }
+
+    .panel-header {
+      background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-blue) 68%, var(--pln-cyan) 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      flex-shrink: 0;
+    }
+
+    .panel-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot-bolt {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--pln-yellow);
+      color: var(--pln-red);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.82);
+      margin-top: 2px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-mini {
+      background: rgba(0, 28, 56, 0.34);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 7px 9px;
+      text-align: center;
+    }
+
+    .kpi-mini-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--pln-yellow);
+      line-height: 1.15;
+    }
+
+    .kpi-mini-lbl {
+      font-size: 10px;
+      color: rgba(255,255,255,0.82);
+      margin-top: 2px;
+    }
+
+    /* Panel Tabs */
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background: #eef2f6;
+      color: var(--pln-navy);
+    }
+
+    .tab-btn.active {
+      background: var(--pln-blue);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 95, 158, 0.28);
+    }
+
+    /* Panel Body */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pln-navy);
+      margin-bottom: 5px;
+    }
+
+    .field-hint {
+      font-weight: 600;
+      color: var(--pln-cyan);
+      font-size: 11px;
+    }
+
+    .select-box, .input-box {
+      width: 100%;
+      height: 38px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .select-box:focus, .input-box:focus {
+      border-color: var(--pln-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 162, 185, 0.16);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dir-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .dir-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      line-height: 1.25;
+    }
+
+    .dir-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .dir-btn.active {
+      background: #e6f7fa;
+      border-color: var(--pln-cyan);
+      color: var(--pln-navy);
+      box-shadow: 0 2px 8px rgba(0, 162, 185, 0.18);
+    }
+
+    .km-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .km-input-wrap .input-box {
+      padding-right: 44px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pln-navy);
+    }
+
+    .km-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pln-blue);
+      pointer-events: none;
+    }
+
+    .km-slider {
+      width: 100%;
+      margin-top: 7px;
+      accent-color: var(--pln-blue);
+      cursor: pointer;
+    }
+
+    .tol-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover { border-color: var(--pln-cyan); color: var(--pln-navy); }
+    .chip.active {
+      background: var(--pln-navy);
+      border-color: var(--pln-navy);
+      color: var(--pln-yellow);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 41px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--pln-blue) 0%, var(--pln-cyan) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 5px 14px rgba(0, 95, 158, 0.28);
+      transition: filter 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Result Box */
+    .result-card {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .result-card.visible { display: block; }
+
+    .result-head {
+      background: linear-gradient(135deg, #003b6f 0%, #005f9e 100%);
+      color: #ffffff;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .result-head-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-alert {
+      background: var(--pln-red);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .result-body {
+      padding: 12px 14px;
+    }
+
+    .res-highlight {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--pln-red);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .res-span-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--pln-red);
+    }
+
+    .res-span-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pln-navy);
+      margin-top: 2px;
+    }
+
+    .res-meta {
+      font-size: 11.8px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .res-meta strong { color: var(--text); }
+
+    .res-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sm {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--pln-navy);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--pln-cyan);
+      background: #e6f7fa;
+      color: var(--pln-blue);
+    }
+
+    .btn-sm-gmaps {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-sm-gmaps:hover {
+      background: #115e59;
+      border-color: #115e59;
+      color: #ffffff;
+    }
+
+    .nearby-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--pln-navy);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nearby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .tower-row {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tower-row:hover {
+      border-color: var(--pln-cyan);
+      background: #f0f9ff;
+    }
+
+    .tower-row.nearest {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .tw-info { min-width: 0; }
+    .tw-code {
+      font-size: 12.8px;
+      font-weight: 800;
+      color: var(--pln-navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tw-tag-near {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #f59e0b;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .tw-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tw-gmaps {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .tw-gmaps:hover {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    /* Map Tab Controls */
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .kv-chip {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .kv-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .kv-chip.active {
+      background: #f0f9ff;
+      border-color: var(--pln-blue);
+      color: var(--pln-navy);
+    }
+
+    .seg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .seg-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg-item:hover {
+      border-color: var(--pln-cyan);
+      background: #f0f9ff;
+    }
+
+    .seg-item.active {
+      border-color: var(--pln-blue);
+      background: #e0f2fe;
+    }
+
+    .seg-name {
+      font-size: 12.2px;
+      font-weight: 800;
+      color: var(--pln-navy);
+    }
+
+    .seg-meta {
+      font-size: 10.8px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kv-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .search-results {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    /* ============ MAP AREA ============ */
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      min-width: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Floating Map Controls */
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      left: 14px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 43, 84, 0.14);
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: 0 6px 20px rgba(0, 43, 84, 0.14);
+      font-size: 11.5px;
+      color: var(--pln-navy);
+    }
+
+    .legend-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 4px;
+      border-radius: 3px;
+    }
+
+    .map-reset-btn {
+      position: absolute;
+      top: 14px;
+      left: 56px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(0, 43, 84, 0.18);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pln-navy);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 43, 84, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-reset-btn:hover {
+      background: var(--pln-navy);
+      color: var(--pln-yellow);
+    }
+
+    /* Pulsing Fault Marker */
+    .fault-pulse-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+    }
+
+    .fault-pulse-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: rgba(237, 28, 36, 0.35);
+      animation: faultPulse 1.4s ease-out infinite;
+    }
+
+    .fault-pulse-core {
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--pln-red);
+      border: 3px solid var(--pln-yellow);
+      box-shadow: 0 0 12px rgba(237, 28, 36, 0.8);
+    }
+
+    @keyframes faultPulse {
+      0% { transform: scale(0.5); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .tower-badge-icon {
+      background: #002b54;
+      color: #fff200;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .tower-badge-icon.nearest-pin {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: var(--pln-navy);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      border-left: 4px solid var(--pln-yellow);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Popup styling */
+    .leaflet-popup-content {
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-size: 12px;
+      line-height: 1.45;
+      min-width: 210px;
+    }
+
+    .pop-title {
+      font-weight: 800;
+      color: var(--pln-navy);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .pop-btn {
+      display: inline-block;
+      margin-top: 7px;
+      margin-right: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--pln-blue);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .pop-btn.green { background: #0f766e; }
+
+    @media (max-width: 900px) {
+      .layout { flex-direction: column-reverse; }
+      .panel {
+        width: 100%;
+        min-width: 100%;
+        height: 52vh;
+        border-right: none;
+        border-top: 2px solid var(--pln-cyan);
+      }
+      .map-wrap { height: 48vh; }
+      .map-legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- LEFT CONTROL PANEL -->
+    <aside class="panel">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <div>
+            <div class="panel-title">
+              <span class="dot-bolt">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+              Fault Locator &amp; Peta Transmisi
+            </div>
+            <div class="panel-sub">PT PLN (Persero) UPT Palembang • Sumsel &amp; Babel</div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="kpiSegs">--</div>
+            <div class="kpi-mini-lbl">Penghantar</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="kpiTowers">--</div>
+            <div class="kpi-mini-lbl">Total Tower</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" id="kpiKm">--</div>
+            <div class="kpi-mini-lbl">Panjang (km)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-tabs">
+        <button class="tab-btn active" id="tabBtnFault" onclick="switchTab('fault')">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>
+          Fault Locator (KM)
+        </button>
+        <button class="tab-btn" id="tabBtnMap" onclick="switchTab('map')">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+          Peta &amp; Cari Tower
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <!-- TAB 1: FAULT LOCATOR -->
+        <div class="tab-pane active" id="paneFault">
+          <div class="row-2">
+            <div class="field">
+              <label>Wilayah</label>
+              <select class="select-box" id="flRegion" onchange="populateSegmentDropdown()">
+                <option value="ALL">Semua Wilayah</option>
+                <option value="Sumsel">Sumsel</option>
+                <option value="Bangka">Bangka</option>
+                <option value="Belitung">Belitung</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tegangan</label>
+              <select class="select-box" id="flVoltage" onchange="populateSegmentDropdown()">
+                <option value="ALL">Semua kV</option>
+                <option value="275">275 kV (SUTET)</option>
+                <option value="150">150 kV (SUTT)</option>
+                <option value="70">70 kV (SUTT)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Pilih Penghantar / Segmen</span>
+              <span class="field-hint" id="flSegInfo">-- km</span>
+            </label>
+            <select class="select-box" id="flSegment" onchange="onSegmentChange()"></select>
+          </div>
+
+          <div class="field">
+            <label>Arah Pengukuran Fault Locator (Sisi GI)</label>
+            <div class="dir-toggle">
+              <button type="button" class="dir-btn active" id="dirStart" onclick="setDirection('start')">
+                Dari Tower Awal
+                <small id="dirStartLbl">#0001 → Akhir</small>
+              </button>
+              <button type="button" class="dir-btn" id="dirEnd" onclick="setDirection('end')">
+                Dari Tower Akhir
+                <small id="dirEndLbl">Akhir → #0001</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Jarak Gangguan (Kilometer Relay)</span>
+              <span class="field-hint" id="flMaxHint">Maks: -- km</span>
+            </label>
+            <div class="km-input-wrap">
+              <input type="text" inputmode="decimal" class="input-box" id="flKmInput" placeholder="Contoh: 12.5" oninput="onKmInput()" />
+              <span class="km-unit">KM</span>
+            </div>
+            <input type="range" class="km-slider" id="flKmSlider" min="0" max="100" step="0.05" value="0" oninput="onSliderInput()" />
+          </div>
+
+          <div class="field">
+            <label>Radius Toleransi Pencarian Tower (± KM)</label>
+            <div class="tol-chips">
+              <button type="button" class="chip" data-tol="0.3" onclick="setTolerance(0.3)">± 0.3 km</button>
+              <button type="button" class="chip active" data-tol="0.5" onclick="setTolerance(0.5)">± 0.5 km</button>
+              <button type="button" class="chip" data-tol="1.0" onclick="setTolerance(1.0)">± 1.0 km</button>
+              <button type="button" class="chip" data-tol="2.0" onclick="setTolerance(2.0)">± 2.0 km</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" onclick="locateFault(true)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Cari Titik Gangguan di Peta
+          </button>
+
+          <!-- RESULT CARD -->
+          <div class="result-card" id="resultCard">
+            <div class="result-head">
+              <div class="result-head-title">
+                <span>Hasil Estimasi Fault Locator</span>
+              </div>
+              <span class="badge-alert" id="resKmBadge">0.00 km</span>
+            </div>
+            <div class="result-body">
+              <div class="res-highlight">
+                <div class="res-span-label">Estimasi Lokasi Gangguan</div>
+                <div class="res-span-val" id="resSpanVal">-</div>
+                <div class="res-meta" id="resMeta">-</div>
+              </div>
+
+              <div class="res-actions">
+                <a class="btn-sm btn-sm-gmaps" id="resGmapsBtn" href="#" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  Google Maps
+                </a>
+                <button type="button" class="btn-sm" onclick="copyReportWA()">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  Salin Laporan WA
+                </button>
+              </div>
+
+              <div class="nearby-title">
+                <span>Tower dalam Radius Toleransi</span>
+                <span id="nearbyCount" style="color:var(--pln-cyan);">0 tower</span>
+              </div>
+              <div class="nearby-list" id="nearbyList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PETA & CARI TOWER -->
+        <div class="tab-pane" id="paneMap">
+          <div class="field">
+            <label>Cari Cepat Tower atau Penghantar</label>
+            <input type="text" class="input-box" id="towerSearchInput" placeholder="Contoh: DUKONG 168, KYUNG 0163, MUNTOK..." oninput="onTowerSearch()" />
+            <div class="search-results" id="towerSearchResults"></div>
+          </div>
+
+          <div class="field">
+            <label>Filter Tegangan di Peta</label>
+            <div class="filter-chips">
+              <button type="button" class="kv-chip active" data-kv="275" onclick="toggleVoltageLayer(275, this)">
+                <span class="kv-dot" style="background:var(--kv275)"></span> 275 kV
+              </button>
+              <button type="button" class="kv-chip active" data-kv="150" onclick="toggleVoltageLayer(150, this)">
+                <span class="kv-dot" style="background:var(--kv150)"></span> 150 kV
+              </button>
+              <button type="button" class="kv-chip active" data-kv="70" onclick="toggleVoltageLayer(70, this)">
+                <span class="kv-dot" style="background:var(--kv70)"></span> 70 kV
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Filter Wilayah Peta</label>
+            <div class="tol-chips" id="mapRegionChips">
+              <button type="button" class="chip active" onclick="setMapRegion('ALL', this)">Semua</button>
+              <button type="button" class="chip" onclick="setMapRegion('Sumsel', this)">Sumsel</button>
+              <button type="button" class="chip" onclick="setMapRegion('Bangka', this)">Bangka</button>
+              <button type="button" class="chip" onclick="setMapRegion('Belitung', this)">Belitung</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Daftar Koridor Transmisi</span>
+              <span class="field-hint" id="segListCount">40 segmen</span>
+            </label>
+            <div class="seg-list" id="segList"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT INTERACTIVE MAP -->
+    <main class="map-wrap">
+      <div id="map"></div>
+      <button type="button" class="map-reset-btn" onclick="resetMapView()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        Semua Koridor
+      </button>
+
+      <div class="map-legend">
+        <div class="legend-title">Legenda Peta Transmisi</div>
+        <div class="legend-row"><span class="legend-line" style="background:var(--kv275)"></span> SUTET 275 kV</div>
+        <div class="legend-row"><span class="legend-line" style="background:var(--kv150)"></span> SUTT 150 kV</div>
+        <div class="legend-row"><span class="legend-line" style="background:var(--kv70)"></span> SUTT 70 kV</div>
+        <div class="legend-row">
+          <span style="width:12px;height:12px;border-radius:50%;background:var(--pln-red);border:2px solid var(--pln-yellow);display:inline-block;margin-left:4px;margin-right:4px;"></span>
+          Titik Estimasi Fault
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    const DATA = window.TRANSMISI_TOWER_DATA;
+    const KV_COLORS = { 275: '#ef4444', 150: '#0284c7', 70: '#10b981' };
+
+    let map;
+    let canvasRenderer;
+    let linesLayer;
+    let selectedSegTowersLayer;
+    let faultOverlayLayer;
+
+    let activeVoltages = new Set([275, 150, 70]);
+    let activeMapRegion = 'ALL';
+    let faultDirection = 'start'; // 'start' or 'end'
+    let faultTolerance = 0.5;
+    let lastReportText = '';
+    let activeSegPolylines = new Map();
+
+    function init() {
+      if (!DATA || !DATA.segments) {
+        alert('Data koordinat tower tidak ditemukan (data/towers_data.js).');
+        return;
+      }
+
+      document.getElementById('kpiSegs').textContent = DATA.totalSegments;
+      document.getElementById('kpiTowers').textContent = DATA.totalTowers.toLocaleString('id-ID');
+      document.getElementById('kpiKm').textContent = DATA.totalKm.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+
+      initMap();
+      populateSegmentDropdown();
+      renderAllCorridors();
+      renderSegmentList();
+    }
+
+    function initMap() {
+      canvasRenderer = L.canvas({ padding: 0.5 });
+
+      const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      });
+
+      const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      });
+
+      const lightMap = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '&copy; CARTO'
+      });
+
+      map = L.map('map', {
+        center: [-2.75, 105.4],
+        zoom: 8,
+        layers: [osm],
+        preferCanvas: true
+      });
+
+      L.control.layers(
+        { 'Peta Jalan (OSM)': osm, 'Satelit (Esri)': satellite, 'Peta Ringan (Carto)': lightMap },
+        null,
+        { position: 'topright' }
+      ).addTo(map);
+
+      linesLayer = L.layerGroup().addTo(map);
+      selectedSegTowersLayer = L.layerGroup().addTo(map);
+      faultOverlayLayer = L.layerGroup().addTo(map);
+    }
+
+    function renderAllCorridors() {
+      linesLayer.clearLayers();
+      activeSegPolylines.clear();
+
+      DATA.segments.forEach(seg => {
+        if (!activeVoltages.has(seg.kv)) return;
+        if (activeMapRegion !== 'ALL' && seg.region !== activeMapRegion) return;
+        if (seg.towers.length < 1) return;
+
+        const latlngs = seg.towers.map(t => [t[2], t[3]]);
+        const color = KV_COLORS[seg.kv] || '#0284c7';
+
+        if (latlngs.length === 1) {
+          const m = L.circleMarker(latlngs[0], {
+            renderer: canvasRenderer,
+            radius: 5,
+            color: '#fff',
+            weight: 1.5,
+            fillColor: color,
+            fillOpacity: 0.95
+          }).addTo(linesLayer);
+          m.bindPopup(buildSegPopup(seg));
+          return;
+        }
+
+        const line = L.polyline(latlngs, {
+          color: color,
+          weight: seg.kv === 275 ? 4 : (seg.kv === 150 ? 3.2 : 2.8),
+          opacity: 0.85
+        }).addTo(linesLayer);
+
+        line.bindPopup(buildSegPopup(seg));
+        line.on('mouseover', () => line.setStyle({ weight: 5.5, opacity: 1 }));
+        line.on('mouseout', () => line.setStyle({ weight: seg.kv === 275 ? 4 : (seg.kv === 150 ? 3.2 : 2.8), opacity: 0.85 }));
+
+        activeSegPolylines.set(seg.id, line);
+      });
+    }
+
+    function buildSegPopup(seg) {
+      return `
+        <div class="pop-title">${seg.id}</div>
+        <div>Tegangan: <strong>${seg.kv} kV</strong> • Wilayah: <strong>${seg.region}</strong></div>
+        <div>Jumlah Tower: <strong>${seg.count}</strong> (${seg.firstTower} s/d ${seg.lastTower})</div>
+        <div>Panjang Koridor: <strong>${seg.totalKm.toFixed(2)} km</strong></div>
+        <button class="pop-btn" onclick="selectSegForFault('${seg.id.replace(/'/g, "\\'")}')">Buka di Fault Locator</button>
+        <button class="pop-btn green" onclick="focusSegment('${seg.id.replace(/'/g, "\\'")}')">Tampilkan Tower</button>
+      `;
+    }
+
+    function focusSegment(segId) {
+      const seg = DATA.segments.find(s => s.id === segId);
+      if (!seg) return;
+
+      selectedSegTowersLayer.clearLayers();
+      const color = KV_COLORS[seg.kv] || '#0284c7';
+      const bounds = [];
+
+      seg.towers.forEach(t => {
+        const [code, fullName, lat, lng, cumKm] = t;
+        const kmFromEnd = Math.max(0, seg.totalKm - cumKm);
+        bounds.push([lat, lng]);
+
+        const dot = L.circleMarker([lat, lng], {
+          renderer: canvasRenderer,
+          radius: 4.5,
+          color: '#ffffff',
+          weight: 1.5,
+          fillColor: color,
+          fillOpacity: 0.95
+        }).addTo(selectedSegTowersLayer);
+
+        dot.bindPopup(`
+          <div class="pop-title">${code} — ${seg.id}</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:4px;">${fullName}</div>
+          <div>KM dari Awal (${seg.firstTower}): <strong>${cumKm.toFixed(3)} km</strong></div>
+          <div>KM dari Akhir (${seg.lastTower}): <strong>${kmFromEnd.toFixed(3)} km</strong></div>
+          <div>Koordinat: <strong>${lat.toFixed(6)}, ${lng.toFixed(6)}</strong></div>
+          <a class="pop-btn green" href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        `);
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      }
+
+      document.querySelectorAll('.seg-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.seg === segId);
+      });
+    }
+
+    function selectSegForFault(segId) {
+      document.getElementById('flRegion').value = 'ALL';
+      document.getElementById('flVoltage').value = 'ALL';
+      populateSegmentDropdown(segId);
+      switchTab('fault');
+      focusSegment(segId);
+    }
+
+    function populateSegmentDropdown(forceSelectId = null) {
+      const reg = document.getElementById('flRegion').value;
+      const kv = document.getElementById('flVoltage').value;
+      const sel = document.getElementById('flSegment');
+      const prevVal = forceSelectId || sel.value;
+
+      const filtered = DATA.segments.filter(s => {
+        if (reg !== 'ALL' && s.region !== reg) return false;
+        if (kv !== 'ALL' && String(s.kv) !== kv) return false;
+        return s.count >= 2;
+      });
+
+      sel.innerHTML = filtered.map(s =>
+        `<option value="${s.id}">${s.id} (${s.totalKm.toFixed(2)} km • ${s.count} twr)</option>`
+      ).join('');
+
+      if (prevVal && filtered.some(s => s.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      onSegmentChange();
+    }
+
+    function onSegmentChange() {
+      const seg = getSelectedSegment();
+      if (!seg) return;
+
+      document.getElementById('flSegInfo').textContent = `${seg.totalKm.toFixed(2)} km • ${seg.count} tower`;
+      document.getElementById('flMaxHint').textContent = `Maks: ${seg.totalKm.toFixed(2)} km`;
+      document.getElementById('dirStartLbl').textContent = `${seg.firstTower} → ${seg.lastTower}`;
+      document.getElementById('dirEndLbl').textContent = `${seg.lastTower} → ${seg.firstTower}`;
+
+      const slider = document.getElementById('flKmSlider');
+      slider.max = seg.totalKm.toFixed(2);
+
+      const kmVal = parseKm(document.getElementById('flKmInput').value);
+      if (!isNaN(kmVal) && kmVal >= 0 && kmVal <= seg.totalKm) {
+        slider.value = kmVal;
+        locateFault(false);
+      } else {
+        slider.value = 0;
+        faultOverlayLayer.clearLayers();
+        document.getElementById('resultCard').classList.remove('visible');
+        focusSegment(seg.id);
+      }
+    }
+
+    function getSelectedSegment() {
+      const id = document.getElementById('flSegment').value;
+      return DATA.segments.find(s => s.id === id);
+    }
+
+    function setDirection(dir) {
+      faultDirection = dir;
+      document.getElementById('dirStart').classList.toggle('active', dir === 'start');
+      document.getElementById('dirEnd').classList.toggle('active', dir === 'end');
+      const kmVal = parseKm(document.getElementById('flKmInput').value);
+      if (!isNaN(kmVal)) locateFault(true);
+    }
+
+    function setTolerance(tol) {
+      faultTolerance = tol;
+      document.querySelectorAll('.tol-chips .chip[data-tol]').forEach(c => {
+        c.classList.toggle('active', parseFloat(c.dataset.tol) === tol);
+      });
+      const kmVal = parseKm(document.getElementById('flKmInput').value);
+      if (!isNaN(kmVal)) locateFault(false);
+    }
+
+    function parseKm(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(',', '.');
+      if (cleaned === '') return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function onKmInput() {
+      const seg = getSelectedSegment();
+      const km = parseKm(document.getElementById('flKmInput').value);
+      if (seg && !isNaN(km)) {
+        document.getElementById('flKmSlider').value = Math.min(Math.max(km, 0), seg.totalKm);
+        locateFault(false);
+      }
+    }
+
+    function onSliderInput() {
+      const val = parseFloat(document.getElementById('flKmSlider').value);
+      document.getElementById('flKmInput').value = val.toFixed(2);
+      locateFault(false);
+    }
+
+    function locateFault(shouldZoom = true) {
+      const seg = getSelectedSegment();
+      if (!seg || seg.towers.length < 2) return;
+
+      let inputKm = parseKm(document.getElementById('flKmInput').value);
+      if (isNaN(inputKm) || inputKm < 0) {
+        if (shouldZoom) showToast('Masukkan nilai kilometer yang valid (contoh: 12.5)');
+        return;
+      }
+
+      const clampedKm = Math.min(inputKm, seg.totalKm);
+      const isOverMax = inputKm > seg.totalKm;
+
+      // Target distance measured from tower #0 (start of segment)
+      const kmFromStart = faultDirection === 'start' ? clampedKm : Math.max(0, seg.totalKm - clampedKm);
+
+      // Find enclosing span [tA, tB]
+      const towers = seg.towers;
+      let idxA = 0;
+      let idxB = 1;
+      for (let i = 0; i < towers.length - 1; i++) {
+        if (kmFromStart >= towers[i][4] && kmFromStart <= towers[i + 1][4]) {
+          idxA = i;
+          idxB = i + 1;
+          break;
+        }
+        if (i === towers.length - 2) {
+          idxA = i;
+          idxB = i + 1;
+        }
+      }
+
+      const tA = towers[idxA];
+      const tB = towers[idxB];
+      const spanKm = Math.max(0.0001, tB[4] - tA[4]);
+      const ratio = Math.min(1, Math.max(0, (kmFromStart - tA[4]) / spanKm));
+
+      const estLat = tA[2] + (tB[2] - tA[2]) * ratio;
+      const estLng = tA[3] + (tB[3] - tA[3]) * ratio;
+      const distFromAM = Math.round((kmFromStart - tA[4]) * 1000);
+      const distToBM = Math.round((tB[4] - kmFromStart) * 1000);
+
+      // Collect towers within tolerance radius
+      const nearby = towers.map(t => {
+        const distFromDir = faultDirection === 'start' ? t[4] : Math.max(0, seg.totalKm - t[4]);
+        const diffKm = Math.abs(distFromDir - clampedKm);
+        return { code: t[0], name: t[1], lat: t[2], lng: t[3], kmDir: distFromDir, diffKm };
+      }).filter(x => x.diffKm <= faultTolerance)
+        .sort((a, b) => a.diffKm - b.diffKm);
+
+      // Ensure at least the 2 span towers are included if radius is super tight
+      if (nearby.length === 0) {
+        [tA, tB].forEach(t => {
+          const distFromDir = faultDirection === 'start' ? t[4] : Math.max(0, seg.totalKm - t[4]);
+          nearby.push({ code: t[0], name: t[1], lat: t[2], lng: t[3], kmDir: distFromDir, diffKm: Math.abs(distFromDir - clampedKm) });
+        });
+        nearby.sort((a, b) => a.diffKm - b.diffKm);
+      }
+
+      const nearest = nearby[0];
+
+      // Render UI result card
+      const card = document.getElementById('resultCard');
+      card.classList.add('visible');
+      document.getElementById('resKmBadge').textContent = `${inputKm.toFixed(2)} km`;
+      document.getElementById('resSpanVal').textContent = `Span ${tA[0]} s/d ${tB[0]}`;
+
+      const dirLabel = faultDirection === 'start'
+        ? `Dari Awal (${seg.firstTower} → ${seg.lastTower})`
+        : `Dari Akhir (${seg.lastTower} → ${seg.firstTower})`;
+
+      let warnHtml = isOverMax
+        ? `<div style="color:#dc2626;font-weight:700;margin-top:4px;">Catatan: Input ${inputKm.toFixed(2)} km melebihi panjang koridor (${seg.totalKm.toFixed(2)} km), ditampilkan di ujung segmen.</div>`
+        : '';
+
+      document.getElementById('resMeta').innerHTML = `
+        <div>Posisi di span: <strong>${distFromAM} m</strong> dari <strong>${tA[0]}</strong> • <strong>${distToBM} m</strong> ke <strong>${tB[0]}</strong></div>
+        <div>Tower terdekat: <strong>${nearest.code}</strong> (selisih ±${Math.round(nearest.diffKm * 1000)} m)</div>
+        <div>Koordinat estimasi: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
+        ${warnHtml}
+      `;
+
+      const gmapsUrl = `https://www.google.com/maps?q=${estLat.toFixed(6)},${estLng.toFixed(6)}`;
+      document.getElementById('resGmapsBtn').href = gmapsUrl;
+
+      document.getElementById('nearbyCount').textContent = `${nearby.length} tower (±${faultTolerance} km)`;
+      document.getElementById('nearbyList').innerHTML = nearby.map((tw, idx) => `
+        <div class="tower-row ${idx === 0 ? 'nearest' : ''}" onclick="zoomToTower(${tw.lat}, ${tw.lng}, '${tw.code}', '${seg.id.replace(/'/g, "\\'")}', ${tw.kmDir.toFixed(3)})">
+          <div class="tw-info">
+            <div class="tw-code">
+              ${tw.code}
+              ${idx === 0 ? '<span class="tw-tag-near">TERDEKAT</span>' : ''}
+            </div>
+            <div class="tw-sub">KM ${tw.kmDir.toFixed(2)} • Selisih ±${Math.round(tw.diffKm * 1000)} m • ${tw.lat.toFixed(5)}, ${tw.lng.toFixed(5)}</div>
+          </div>
+          <a class="tw-gmaps" href="https://www.google.com/maps?q=${tw.lat},${tw.lng}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Navigasi Google Maps">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </a>
+        </div>
+      `).join('');
+
+      // Prepare WhatsApp report text
+      const nearbyCodes = nearby.slice(0, 6).map(x => x.code).join(', ');
+      lastReportText = [
+        `*ESTIMASI FAULT LOCATOR TRANSMISI — PLN UPT PALEMBANG*`,
+        `Penghantar : ${seg.id} (${seg.kv} kV)`,
+        `Arah Ukur  : ${dirLabel}`,
+        `Jarak Fault: ${inputKm.toFixed(2)} km (Toleransi ±${faultTolerance} km)`,
+        `Est. Span  : ${tA[0]} s/d ${tB[0]} (${distFromAM} m dari ${tA[0]})`,
+        `Twr Dekat  : ${nearest.code} (±${Math.round(nearest.diffKm * 1000)} m)`,
+        `Cek Radius : ${nearbyCodes}`,
+        `Koordinat  : ${estLat.toFixed(6)}, ${estLng.toFixed(6)}`,
+        `Google Maps: ${gmapsUrl}`
+      ].join('\n');
+
+      // Render on Map
+      faultOverlayLayer.clearLayers();
+      selectedSegTowersLayer.clearLayers();
+
+      // Highlight full corridor
+      const segLatLngs = towers.map(t => [t[2], t[3]]);
+      L.polyline(segLatLngs, { color: '#facc15', weight: 6, opacity: 0.7 }).addTo(faultOverlayLayer);
+      L.polyline(segLatLngs, { color: KV_COLORS[seg.kv] || '#0284c7', weight: 3.2, opacity: 1 }).addTo(faultOverlayLayer);
+
+      // Highlight exact fault span in red
+      L.polyline([[tA[2], tA[3]], [tB[2], tB[3]]], { color: '#ed1c24', weight: 6, opacity: 0.95 }).addTo(faultOverlayLayer);
+
+      // Tolerance radius circle
+      L.circle([estLat, estLng], {
+        radius: faultTolerance * 1000,
+        color: '#ed1c24',
+        weight: 1.8,
+        dashArray: '6, 6',
+        fillColor: '#ef4444',
+        fillOpacity: 0.12
+      }).addTo(faultOverlayLayer);
+
+      // Nearby tower pins
+      nearby.forEach((tw, idx) => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="tower-badge-icon ${idx === 0 ? 'nearest-pin' : ''}">${tw.code}</div>`,
+          iconSize: [54, 22],
+          iconAnchor: [27, 11]
+        });
+        L.marker([tw.lat, tw.lng], { icon })
+          .addTo(faultOverlayLayer)
+          .bindPopup(`
+            <div class="pop-title">${tw.code} — ${seg.id}</div>
+            <div>KM dari Sisi Ukur: <strong>${tw.kmDir.toFixed(3)} km</strong></div>
+            <div>Selisih ke Fault: <strong>±${Math.round(tw.diffKm * 1000)} m</strong></div>
+            <div>Koordinat: <strong>${tw.lat.toFixed(6)}, ${tw.lng.toFixed(6)}</strong></div>
+            <a class="pop-btn green" href="https://www.google.com/maps?q=${tw.lat},${tw.lng}" target="_blank" rel="noopener noreferrer">Navigasi Google Maps</a>
+          `);
+      });
+
+      // Pulsing Fault Marker
+      const pulseIcon = L.divIcon({
+        className: '',
+        html: `<div class="fault-pulse-wrap"><div class="fault-pulse-ring"></div><div class="fault-pulse-core"></div></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+
+      const faultMarker = L.marker([estLat, estLng], { icon: pulseIcon, zIndexOffset: 1000 })
+        .addTo(faultOverlayLayer)
+        .bindPopup(`
+          <div class="pop-title" style="color:#ed1c24;">TITIK ESTIMASI FAULT (${inputKm.toFixed(2)} km)</div>
+          <div><strong>${seg.id}</strong></div>
+          <div>Span: <strong>${tA[0]} s/d ${tB[0]}</strong></div>
+          <div>Tower Terdekat: <strong>${nearest.code}</strong> (±${Math.round(nearest.diffKm * 1000)} m)</div>
+          <div>Koordinat: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
+          <a class="pop-btn green" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Buka Google Maps</a>
+        `);
+
+      if (shouldZoom) {
+        map.setView([estLat, estLng], 15, { animate: true });
+        faultMarker.openPopup();
+      } else {
+        map.panTo([estLat, estLng], { animate: true });
+      }
+    }
+
+    function zoomToTower(lat, lng, code, segId, kmVal) {
+      map.setView([lat, lng], 16, { animate: true });
+      L.popup()
+        .setLatLng([lat, lng])
+        .setContent(`
+          <div class="pop-title">${code} — ${segId}</div>
+          <div>Jarak: <strong>${kmVal} km</strong></div>
+          <div>Koordinat: <strong>${lat.toFixed(6)}, ${lng.toFixed(6)}</strong></div>
+          <a class="pop-btn green" href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">Buka Google Maps</a>
+        `)
+        .openOn(map);
+    }
+
+    function copyReportWA() {
+      if (!lastReportText) return;
+      navigator.clipboard.writeText(lastReportText).then(() => {
+        showToast('Laporan Fault Locator tersalin! Siap paste ke WhatsApp.');
+      }).catch(() => {
+        showToast('Gagal menyalin otomatis.');
+      });
+    }
+
+    /* ============ MAP TAB FUNCTIONS ============ */
+    function switchTab(tab) {
+      document.getElementById('tabBtnFault').classList.toggle('active', tab === 'fault');
+      document.getElementById('tabBtnMap').classList.toggle('active', tab === 'map');
+      document.getElementById('paneFault').classList.toggle('active', tab === 'fault');
+      document.getElementById('paneMap').classList.toggle('active', tab === 'map');
+    }
+
+    function toggleVoltageLayer(kv, btn) {
+      if (activeVoltages.has(kv)) {
+        if (activeVoltages.size === 1) return;
+        activeVoltages.delete(kv);
+        btn.classList.remove('active');
+      } else {
+        activeVoltages.add(kv);
+        btn.classList.add('active');
+      }
+      renderAllCorridors();
+      renderSegmentList();
+    }
+
+    function setMapRegion(reg, btn) {
+      activeMapRegion = reg;
+      document.querySelectorAll('#mapRegionChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderAllCorridors();
+      renderSegmentList();
+      fitVisibleCorridors();
+    }
+
+    function renderSegmentList() {
+      const list = document.getElementById('segList');
+      const filtered = DATA.segments.filter(s =>
+        activeVoltages.has(s.kv) && (activeMapRegion === 'ALL' || s.region === activeMapRegion)
+      );
+
+      document.getElementById('segListCount').textContent = `${filtered.length} segmen`;
+      list.innerHTML = filtered.map(s => `
+        <div class="seg-item" data-seg="${s.id}" onclick="focusSegment('${s.id.replace(/'/g, "\\'")}')">
+          <div>
+            <div class="seg-name">${s.id}</div>
+            <div class="seg-meta">${s.region} • ${s.count} tower • ${s.totalKm.toFixed(2)} km</div>
+          </div>
+          <span class="kv-pill" style="background:${KV_COLORS[s.kv]}">${s.kv} kV</span>
+        </div>
+      `).join('');
+    }
+
+    function onTowerSearch() {
+      const q = document.getElementById('towerSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('towerSearchResults');
+      if (q.length < 2) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matches = [];
+      for (const seg of DATA.segments) {
+        for (const t of seg.towers) {
+          const hay = `${seg.id} ${t[0]} ${t[1]}`.toLowerCase();
+          if (tokens.every(tok => hay.includes(tok))) {
+            matches.push({ seg, t });
+            if (matches.length >= 25) break;
+          }
+        }
+        if (matches.length >= 25) break;
+      }
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div style="font-size:11.5px;color:#64748b;padding:6px;">Tower tidak ditemukan.</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(({ seg, t }) => `
+        <div class="tower-row" onclick="zoomToTower(${t[2]}, ${t[3]}, '${t[0]}', '${seg.id.replace(/'/g, "\\'")}', ${t[4].toFixed(3)})">
+          <div class="tw-info">
+            <div class="tw-code">${t[0]} <span style="font-weight:600;color:#475569;font-size:11px;">${seg.id}</span></div>
+            <div class="tw-sub">KM ${t[4].toFixed(2)} • ${t[2].toFixed(5)}, ${t[3].toFixed(5)}</div>
+          </div>
+          <a class="tw-gmaps" href="https://www.google.com/maps?q=${t[2]},${t[3]}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    function fitVisibleCorridors() {
+      const bounds = [];
+      activeSegPolylines.forEach(line => {
+        const b = line.getBounds();
+        if (b.isValid()) bounds.push(b);
+      });
+      if (bounds.length > 0) {
+        let combined = bounds[0];
+        for (let i = 1; i < bounds.length; i++) combined = combined.extend(bounds[i]);
+        map.fitBounds(combined, { padding: [30, 30] });
+      }
+    }
+
+    function resetMapView() {
+      faultOverlayLayer.clearLayers();
+      selectedSegTowersLayer.clearLayers();
+      fitVisibleCorridors();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

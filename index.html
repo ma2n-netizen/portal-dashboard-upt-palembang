@@ -1046,13 +1046,13 @@
                 </div>
                 <h1 class="hero-title">Portal Terpadu Dashboard Evaluasi &amp; Keandalan Transmisi</h1>
                 <p class="hero-desc">
-                  Satu pintu akses pemantauan kinerja 2026, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
+                  Satu pintu akses pemantauan kinerja 2026, fault locator &amp; peta transmisi, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
                   evaluasi anomali thermovisi, trend &amp; AHI MTU, serta monitoring penyaluran 2026 di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
                 </p>
               </div>
               <div class="hero-stats">
                 <div class="stat-box">
-                  <div class="stat-value" id="statModuleCount">6</div>
+                  <div class="stat-value" id="statModuleCount">7</div>
                   <div class="stat-label">Modul Dashboard</div>
                 </div>
                 <div class="stat-box">
@@ -1111,6 +1111,23 @@
           'Pemantauan pencapaian nilai & realisasi KPI bulanan 2026',
           'Perbandingan target vs realisasi per indikator kinerja UPT Palembang',
           'Visualisasi tren pencapaian kinerja dalam tampilan interaktif'
+        ]
+      },
+      {
+        id: 'fault-locator',
+        title: 'Fault Locator & Peta Transmisi',
+        shortTitle: 'Fault Locator',
+        tag: 'GPS & Peta Tower',
+        badge: 'FL',
+        subtitle: 'Pencarian titik gangguan berdasarkan kilometer relay (Fault Locator) & peta interaktif 3.202 tower transmisi UPT Palembang',
+        url: './fault-locator/index.html',
+        accentGradient: 'linear-gradient(135deg, #ed1c24 0%, #f59e0b 100%)',
+        iconSvg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>`,
+        navIconSvg: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>`,
+        features: [
+          'Input nilai KM Fault Locator (arah GI awal / akhir) + radius toleransi',
+          'Estimasi otomatis span & tower terdekat lengkap dengan link Google Maps',
+          'Peta interaktif 40 koridor (70/150/275 kV) & pencarian cepat 3.202 tower'
         ]
       },
       {
