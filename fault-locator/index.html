@@ -568,22 +568,67 @@
     .mp-purple { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
     .mp-gray { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
 
-    /* Thematic Mode Bar on Map */
-    .map-theme-bar {
-      position: absolute;
-      top: 14px;
-      left: 192px;
-      z-index: 500;
+    /* ============ MAP AREA (NON-OVERLAPPING FLEX) ============ */
+    .map-wrap {
+      flex: 1;
       display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .map-top-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .map-top-group {
+      display: flex;
+      align-items: center;
       gap: 5px;
       flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 5px;
-      border-radius: 11px;
-      border: 1px solid rgba(0, 43, 84, 0.16);
-      box-shadow: 0 4px 14px rgba(0, 43, 84, 0.12);
-      max-width: calc(100% - 260px);
+    }
+
+    .map-reset-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pln-navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .map-reset-btn:hover {
+      background: var(--pln-navy);
+      border-color: var(--pln-navy);
+      color: var(--pln-yellow);
+    }
+
+    .map-theme-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
     }
 
     .theme-chip {
@@ -591,10 +636,10 @@
       background: transparent;
       color: #334155;
       font-family: inherit;
-      font-size: 11.2px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s ease;
       white-space: nowrap;
@@ -604,6 +649,163 @@
     .theme-chip.active {
       background: var(--pln-navy);
       color: var(--pln-yellow);
+    }
+
+    .map-stage {
+      flex: 1;
+      display: flex;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .map-canvas-box {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      height: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Docked Right Full Tower Resume Drawer (Never overlaps map markers!) */
+    .resume-drawer {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border-left: 0 solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: width 0.22s ease, min-width 0.22s ease;
+      z-index: 25;
+      box-shadow: -4px 0 18px rgba(0, 43, 84, 0.08);
+    }
+
+    .resume-drawer.open {
+      width: 345px;
+      min-width: 345px;
+      border-left-width: 1px;
+    }
+
+    .rd-header {
+      background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-blue) 100%);
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rd-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .rd-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.82);
+      margin-top: 3px;
+    }
+
+    .rd-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rd-close:hover { background: rgba(237, 28, 36, 0.85); border-color: transparent; }
+
+    .rd-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      background: #f8fafc;
+    }
+
+    .rd-block {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+
+    .rd-block-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--pln-blue);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rd-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.8px;
+      padding: 3px 0;
+      border-bottom: 1px dashed #f1f5f9;
+      color: var(--muted);
+    }
+
+    .rd-row:last-child { border-bottom: none; }
+    .rd-row strong { color: var(--text); text-align: right; }
+
+    .rd-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Compact Resume Summary inside Fault Locator Left Card */
+    .fl-resume-grid {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .fl-resume-line {
+      font-size: 11.3px;
+      color: #334155;
+      line-height: 1.4;
+      display: flex;
+      gap: 6px;
+    }
+
+    .fl-resume-k {
+      font-weight: 800;
+      color: var(--pln-navy);
+      min-width: 82px;
+      flex-shrink: 0;
     }
 
     /* Rich Popup Grid */
@@ -733,80 +935,42 @@
       overflow-y: auto;
     }
 
-    /* ============ MAP AREA ============ */
-    .map-wrap {
-      flex: 1;
-      position: relative;
-      height: 100%;
-      min-width: 0;
-    }
-
-    #map {
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    /* Floating Map Controls */
+    /* Floating Map Legend */
     .map-legend {
       position: absolute;
-      bottom: 20px;
-      left: 14px;
-      z-index: 500;
+      bottom: 14px;
+      left: 12px;
+      z-index: 450;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(0, 43, 84, 0.14);
-      border-radius: 12px;
-      padding: 10px 13px;
-      box-shadow: 0 6px 20px rgba(0, 43, 84, 0.14);
-      font-size: 11.5px;
+      border-radius: 11px;
+      padding: 8px 11px;
+      box-shadow: 0 4px 14px rgba(0, 43, 84, 0.12);
+      font-size: 11px;
       color: var(--pln-navy);
+      pointer-events: auto;
     }
 
     .legend-title {
       font-weight: 800;
-      margin-bottom: 6px;
-      font-size: 11.5px;
+      margin-bottom: 4px;
+      font-size: 11px;
     }
 
     .legend-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 4px;
+      gap: 7px;
+      margin-top: 3px;
       font-weight: 600;
       color: #334155;
     }
 
     .legend-line {
-      width: 20px;
-      height: 4px;
+      width: 18px;
+      height: 3.5px;
       border-radius: 3px;
-    }
-
-    .map-reset-btn {
-      position: absolute;
-      top: 14px;
-      left: 56px;
-      z-index: 500;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(0, 43, 84, 0.18);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--pln-navy);
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 43, 84, 0.12);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .map-reset-btn:hover {
-      background: var(--pln-navy);
-      color: var(--pln-yellow);
     }
 
     /* Pulsing Fault Marker */
@@ -919,13 +1083,18 @@
       .panel {
         width: 100%;
         min-width: 100%;
-        height: 52vh;
+        height: 50vh;
         border-right: none;
         border-top: 2px solid var(--pln-cyan);
       }
-      .map-wrap { height: 48vh; }
+      .map-wrap { height: 50vh; }
       .map-legend { display: none; }
-      .map-theme-bar { left: 10px; top: auto; bottom: 10px; max-width: calc(100% - 20px); }
+      .resume-drawer.open {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        min-width: 100%;
+      }
     }
   </style>
 </head>
@@ -1070,6 +1239,9 @@
                   Salin Laporan WA
                 </button>
               </div>
+              <button type="button" class="btn-sm" id="btnOpenNearestResume" style="width:100%;margin-bottom:11px;background:#eff6ff;border-color:#93c5fd;color:#003b6f;" onclick="openNearestTowerResume()">
+                Lihat Resume Full Tower Terdekat
+              </button>
 
               <div class="nearby-title">
                 <span>Tower dalam Radius Toleransi</span>
@@ -1124,23 +1296,48 @@
       </div>
     </aside>
 
-    <!-- RIGHT INTERACTIVE MAP -->
+    <!-- RIGHT INTERACTIVE MAP + DOCKED FULL RESUME DRAWER -->
     <main class="map-wrap">
-      <div id="map"></div>
-      <button type="button" class="map-reset-btn" onclick="resetMapView()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-        Semua Koridor
-      </button>
-
-      <div class="map-theme-bar" id="mapThemeBar" title="Pilih layer data tematik di peta">
-        <button type="button" class="theme-chip active" data-mode="voltage" onclick="setMapTheme('voltage', this)">Tegangan (kV)</button>
-        <button type="button" class="theme-chip" data-mode="grounding" onclick="setMapTheme('grounding', this)">Pentanahan (Ω)</button>
-        <button type="button" class="theme-chip" data-mode="lightning" onclick="setMapTheme('lightning', this)">Proteksi Petir</button>
-        <button type="button" class="theme-chip" data-mode="animal" onclick="setMapTheme('animal', this)">Anti Binatang</button>
-        <button type="button" class="theme-chip" data-mode="elevation" onclick="setMapTheme('elevation', this)">Geografis / Elevasi</button>
+      <!-- Non-overlapping Top Map Toolbar -->
+      <div class="map-top-bar">
+        <div class="map-top-group">
+          <button type="button" class="map-reset-btn" onclick="resetMapView()">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            Semua Koridor
+          </button>
+          <div class="map-theme-bar" id="mapThemeBar" title="Pilih layer data tematik di peta">
+            <button type="button" class="theme-chip active" data-mode="voltage" onclick="setMapTheme('voltage', this)">Tegangan (kV)</button>
+            <button type="button" class="theme-chip" data-mode="grounding" onclick="setMapTheme('grounding', this)">Pentanahan (Ω)</button>
+            <button type="button" class="theme-chip" data-mode="lightning" onclick="setMapTheme('lightning', this)">Proteksi Petir</button>
+            <button type="button" class="theme-chip" data-mode="animal" onclick="setMapTheme('animal', this)">Anti Binatang</button>
+            <button type="button" class="theme-chip" data-mode="elevation" onclick="setMapTheme('elevation', this)">Geografis</button>
+          </div>
+        </div>
       </div>
 
-      <div class="map-legend" id="mapLegend"></div>
+      <!-- Map Canvas + Docked Side Resume Drawer -->
+      <div class="map-stage">
+        <div class="map-canvas-box">
+          <div id="map"></div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+
+        <!-- FULL TOWER RESUME DRAWER (Tidak menutupi titik peta / popup lain) -->
+        <aside class="resume-drawer" id="resumeDrawer">
+          <div class="rd-header">
+            <div>
+              <div class="rd-title" id="rdTitle">Resume Full Tower</div>
+              <div class="rd-sub" id="rdSub">-</div>
+            </div>
+            <button type="button" class="rd-close" onclick="closeTowerResume()" title="Tutup panel resume">&times;</button>
+          </div>
+          <div class="rd-body" id="rdBody"></div>
+          <div class="rd-footer">
+            <a class="btn-sm btn-sm-gmaps" id="rdGmapsBtn" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+            <button type="button" class="btn-sm" onclick="copyTowerResumeWA()">Salin Resume WA</button>
+          </div>
+        </aside>
+      </div>
     </main>
   </div>
 
@@ -1164,6 +1361,8 @@
     let faultDirection = 'start'; // 'start' or 'end'
     let faultTolerance = 0.5;
     let lastReportText = '';
+    let lastTowerResumeWA = '';
+    let lastNearestInfo = null;
     let activeSegPolylines = new Map();
 
     function init() {
@@ -1330,79 +1529,154 @@
             fillColor: col,
             fillOpacity: 0.92
           }).addTo(thematicTowersLayer);
-          dot.bindPopup(() => buildTowerPopup(seg, t));
+          dot.bindTooltip(`${t[0]} • ${seg.id}`, { direction: 'top', offset: [0, -4] });
+          dot.on('click', () => openTowerResume(seg, t));
         });
       });
     }
 
-    function buildTowerPopup(seg, t, extraTopHtml = '') {
+    function formatAnimalStatusText(m) {
+      const jenis = m.abb ? m.abb : '';
+      const rawanTxt = m.abr
+        ? `RAWAN BINATANG${jenis ? ' (' + jenis + ')' : ''}`
+        : (m.abe || 'NON RAWAN BINATANG');
+      const evTxt = (m.abr && m.abe) ? ` • Evaluasi: ${m.abe}` : '';
+      return { jenis, rawanTxt, evTxt };
+    }
+
+    function openTowerResume(seg, t, faultInfoText = '') {
       const [code, fullName, lat, lng, cumKm] = t;
       const m = t[5] || {};
       const kmFromEnd = Math.max(0, seg.totalKm - cumKm);
       const gc = getGroundingClass(m.g);
+      const anim = formatAnimalStatusText(m);
+
+      document.getElementById('rdTitle').textContent = `${code} — ${seg.id}`;
+      document.getElementById('rdSub').textContent = `${m.u ? m.u + ' • ' : ''}${seg.kv} kV • ${seg.region}`;
 
       const gndCompParts = [];
       if (m.gct !== undefined) gndCompParts.push(`Max CT Ring: ${m.gct} Ω`);
       if (m.gns !== undefined) gndCompParts.push(`NS: ${m.gns} Ω`);
-      const gndCompHtml = gndCompParts.length
-        ? `<div class="pop-kv" style="font-size:10.5px;color:#64748b;">Pembanding: ${gndCompParts.join(' • ')}</div>`
-        : '';
 
-      const gndHtml = (m.g !== undefined && m.g !== null)
-        ? `<strong>${m.g} Ω</strong> <span class="mini-pill ${gc.pill}">${m.gs || 'Ukur'}${m.gst ? ' • ' + m.gst : ''}</span>${gndCompHtml}`
-        : `<span class="mini-pill mp-gray">Belum ada data ukur</span>`;
-
-      const lpHtml = (m.lp && m.lp.length > 0)
+      const lpInstalled = (m.lp && m.lp.length > 0)
         ? m.lp.map(x => `<span class="mini-pill mp-blue">${x}</span>`).join('')
         : `<span class="mini-pill mp-gray">Belum Terpasang</span>`;
-      const lprHtml = (m.lpr && m.lpr.length > 0)
-        ? `<div class="pop-kv" style="margin-top:3px;font-size:10.5px;color:#b45309;">Rencana: <strong>${m.lpr.join(', ')}</strong></div>`
-        : '';
+      const lpPlanned = (m.lpr && m.lpr.length > 0)
+        ? m.lpr.map(x => `<span class="mini-pill mp-warn">${x}</span>`).join('')
+        : `<span style="color:#64748b;font-size:11px;">Tidak ada</span>`;
 
-      const abStatusPill = m.abr
-        ? `<span class="mini-pill mp-bad">RAWAN BINATANG</span>`
-        : `<span class="mini-pill mp-gray">${m.abe || 'NON RAWAN'}</span>`;
-      const abDevHtml = (m.ab && m.ab.length > 0)
+      const abStatusBadge = m.abr
+        ? `<span class="mini-pill mp-bad">RAWAN${anim.jenis ? ': ' + anim.jenis : ''}</span>`
+        : `<span class="mini-pill mp-gray">NON RAWAN BINATANG</span>`;
+      const abEvalBadge = (m.abr && m.abe)
+        ? `<span class="mini-pill ${m.abe === 'SESUAI' ? 'mp-ok' : 'mp-bad'}">${m.abe}</span>`
+        : '';
+      const abDevices = (m.ab && m.ab.length > 0)
         ? m.ab.map(x => `<span class="mini-pill mp-ok">${x}</span>`).join('')
         : `<span class="mini-pill mp-gray">Belum Terpasang</span>`;
-      const abAnimHtml = m.abb ? `<div class="pop-kv" style="margin-top:2px;font-size:10.5px;">Jenis: <strong>${m.abb}</strong></div>` : '';
+      const abRtlHtml = (m.abrtl && m.abrtl.length > 0)
+        ? `<div class="rd-row"><span>RTL Anti Binatang</span><strong>${m.abrtl.join(', ')}</strong></div>`
+        : '';
 
-      return `
-        <div class="pop-title">${code} — ${seg.id}</div>
-        <div style="font-size:10.8px;color:#475569;margin-bottom:4px;">${fullName}${m.u ? ' • <strong>' + m.u + '</strong>' : ''}</div>
-        ${extraTopHtml}
-        <div class="pop-kv">KM Awal (${seg.firstTower}): <strong>${cumKm.toFixed(2)} km</strong> • Akhir: <strong>${kmFromEnd.toFixed(2)} km</strong></div>
+      const faultBanner = faultInfoText
+        ? `<div class="rd-block" style="border-left:4px solid #ed1c24;background:#fef2f2;"><div class="rd-block-title" style="color:#b91c1c;">Info Fault Locator</div><div style="font-size:11.8px;color:#7f1d1d;font-weight:700;">${faultInfoText}</div></div>`
+        : '';
 
-        <div class="pop-sec">
-          <div class="pop-sec-title">Pentanahan Kaki Tower</div>
-          <div class="pop-kv">${gndHtml}</div>
+      document.getElementById('rdBody').innerHTML = `
+        ${faultBanner}
+        <div class="rd-block">
+          <div class="rd-block-title">Identitas &amp; Posisi Tower</div>
+          <div class="rd-row"><span>Nama Aset</span><strong>${fullName}</strong></div>
+          <div class="rd-row"><span>KM dari Awal (${seg.firstTower})</span><strong>${cumKm.toFixed(3)} km</strong></div>
+          <div class="rd-row"><span>KM dari Akhir (${seg.lastTower})</span><strong>${kmFromEnd.toFixed(3)} km</strong></div>
+          <div class="rd-row"><span>Koordinat GPS</span><strong>${lat.toFixed(6)}, ${lng.toFixed(6)}</strong></div>
         </div>
 
-        <div class="pop-sec">
-          <div class="pop-sec-title">Geografis &amp; Tanah</div>
-          <div class="pop-kv">Elevasi: <strong>${m.el !== undefined ? m.el + ' mdpl' : '-'}</strong>${m.tp ? ' (' + m.tp + ')' : ''}</div>
-          ${m.sl ? `<div class="pop-kv">Kelerengan: <strong>${m.sl}</strong></div>` : ''}
-          ${m.so ? `<div class="pop-kv">Tanah: <strong>${m.so}</strong>${m.rs ? ' • R-Soil: <strong>' + m.rs + ' Ω·m</strong>' : ''}</div>` : ''}
-          ${m.lu ? `<div class="pop-kv">Lahan: <strong>${m.lu}</strong></div>` : ''}
+        <div class="rd-block">
+          <div class="rd-block-title">Pentanahan Kaki Tower</div>
+          <div class="rd-row">
+            <span>Nilai Acuan</span>
+            <strong>${m.g !== undefined ? m.g + ' Ω' : 'Belum Ukur'}</strong>
+          </div>
+          <div class="rd-row">
+            <span>Sumber &amp; Status</span>
+            <strong><span class="mini-pill ${gc.pill}">${m.gs || '-'}${m.gst ? ' • ' + m.gst : ''}</span></strong>
+          </div>
+          ${gndCompParts.length ? `<div class="rd-row"><span>Pembanding</span><strong>${gndCompParts.join(' | ')}</strong></div>` : ''}
         </div>
 
-        <div class="pop-sec">
-          <div class="pop-sec-title">Proteksi Petir</div>
-          <div class="pop-badges">${lpHtml}</div>
-          ${lprHtml}
+        <div class="rd-block">
+          <div class="rd-block-title">Geografis &amp; Kondisi Tanah</div>
+          <div class="rd-row"><span>Elevasi</span><strong>${m.el !== undefined ? m.el + ' mdpl' : '-'}</strong></div>
+          <div class="rd-row"><span>Topografi</span><strong>${m.tp || '-'}</strong></div>
+          <div class="rd-row"><span>Kelerengan</span><strong>${m.sl || '-'}</strong></div>
+          <div class="rd-row"><span>Jenis Tanah</span><strong>${m.so || '-'}</strong></div>
+          <div class="rd-row"><span>Penggunaan Lahan</span><strong>${m.lu || '-'}</strong></div>
+          <div class="rd-row"><span>R-Soil (FAO)</span><strong>${m.rs ? m.rs + ' Ω·m' : '-'}</strong></div>
         </div>
 
-        <div class="pop-sec">
-          <div class="pop-sec-title">Proteksi Anti Binatang</div>
-          <div class="pop-badges">${abStatusPill}${abDevHtml}</div>
-          ${abAnimHtml}
+        <div class="rd-block">
+          <div class="rd-block-title">Proteksi Petir</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:4px;">Terpasang:</div>
+          <div class="pop-badges" style="margin-bottom:7px;">${lpInstalled}</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:4px;">Rencana Pemasangan:</div>
+          <div class="pop-badges">${lpPlanned}</div>
         </div>
 
-        <div style="margin-top:8px;">
-          <a class="pop-btn green" href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
-          <button class="pop-btn" onclick="selectSegForFault('${seg.id.replace(/'/g, "\\'")}')">Fault Locator</button>
+        <div class="rd-block">
+          <div class="rd-block-title">Kerawanan &amp; Proteksi Anti Binatang</div>
+          <div class="pop-badges" style="margin-bottom:6px;">${abStatusBadge}${abEvalBadge}</div>
+          <div class="rd-row"><span>Jenis Binatang</span><strong>${anim.jenis || 'Tidak Ada / Non Rawan'}</strong></div>
+          <div class="rd-row"><span>Terpasang</span><strong><div class="pop-badges" style="justify-content:flex-end;">${abDevices}</div></strong></div>
+          ${abRtlHtml}
         </div>
       `;
+
+      const gmapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+      document.getElementById('rdGmapsBtn').href = gmapsUrl;
+
+      // Build WA text for this specific tower
+      const gndWa = m.g !== undefined ? `${m.g} Ω (${m.gs}${m.gst ? ' - ' + m.gst : ''})${gndCompParts.length ? ' | ' + gndCompParts.join(', ') : ''}` : 'Belum Ukur';
+      const lpWa = (m.lp && m.lp.length) ? m.lp.join(', ') : 'Belum Terpasang';
+      const abDevWa = (m.ab && m.ab.length) ? m.ab.join(', ') : 'Belum Terpasang';
+      lastTowerResumeWA = [
+        `*RESUME TOWER TRANSMISI — PLN UPT PALEMBANG*`,
+        `Tower      : ${fullName}`,
+        `Segmen     : ${seg.id} (${seg.kv} kV${m.u ? ' - ' + m.u : ''})`,
+        `Posisi KM  : ${cumKm.toFixed(2)} km dari ${seg.firstTower} | ${kmFromEnd.toFixed(2)} km dari ${seg.lastTower}`,
+        `Pentanahan : ${gndWa}`,
+        `Geografis  : ${m.el !== undefined ? m.el + ' mdpl' : '-'}${m.tp ? ' / ' + m.tp : ''}${m.lu ? ' / ' + m.lu : ''}${m.rs ? ' / R-Soil ' + m.rs + ' Ω·m' : ''}`,
+        `Prot. Petir: ${lpWa}${(m.lpr && m.lpr.length) ? ' (Rencana: ' + m.lpr.join(', ') + ')' : ''}`,
+        `Kerawanan  : ${anim.rawanTxt}${anim.evTxt}`,
+        `Anti Bntng : ${abDevWa}${(m.abrtl && m.abrtl.length) ? ' | RTL: ' + m.abrtl.join(', ') : ''}`,
+        `Koordinat  : ${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+        `Google Maps: ${gmapsUrl}`
+      ].join('\n');
+
+      const drawer = document.getElementById('resumeDrawer');
+      const wasOpen = drawer.classList.contains('open');
+      drawer.classList.add('open');
+      if (!wasOpen) {
+        setTimeout(() => map.invalidateSize(), 240);
+      }
+    }
+
+    function closeTowerResume() {
+      const drawer = document.getElementById('resumeDrawer');
+      drawer.classList.remove('open');
+      setTimeout(() => map.invalidateSize(), 240);
+    }
+
+    function copyTowerResumeWA() {
+      if (!lastTowerResumeWA) return;
+      navigator.clipboard.writeText(lastTowerResumeWA).then(() => {
+        showToast('Resume Full Tower tersalin! Siap paste ke WhatsApp.');
+      }).catch(() => showToast('Gagal menyalin otomatis.'));
+    }
+
+    function openNearestTowerResume() {
+      if (!lastNearestInfo) return;
+      openTowerResume(lastNearestInfo.seg, lastNearestInfo.raw, lastNearestInfo.faultInfoText);
     }
 
     function buildMiniPillsHtml(meta) {
@@ -1418,10 +1692,12 @@
       if (m.lp && m.lp.length > 0) {
         pills.push(`<span class="mini-pill mp-blue" title="Proteksi Petir Terpasang">Petir: ${m.lp.slice(0, 2).join(', ')}${m.lp.length > 2 ? '+' : ''}</span>`);
       }
+      if (m.abr) {
+        const jenis = m.abb ? m.abb : 'BINATANG';
+        pills.push(`<span class="mini-pill mp-bad" title="Kerawanan Binatang">RAWAN: ${jenis}</span>`);
+      }
       if (m.ab && m.ab.length > 0) {
         pills.push(`<span class="mini-pill mp-ok" title="Proteksi Anti Binatang">AB: ${m.ab[0]}</span>`);
-      } else if (m.abr) {
-        pills.push(`<span class="mini-pill mp-bad" title="Rawan Binatang Belum Terpasang">RAWAN AB</span>`);
       }
       return pills.length ? `<div class="tw-pills">${pills.join('')}</div>` : '';
     }
@@ -1500,7 +1776,8 @@
           fillOpacity: 0.96
         }).addTo(selectedSegTowersLayer);
 
-        dot.bindPopup(() => buildTowerPopup(seg, t));
+        dot.bindTooltip(`${t[0]} (KM ${t[4].toFixed(2)})`, { direction: 'top', offset: [0, -5] });
+        dot.on('click', () => openTowerResume(seg, t));
       });
 
       if (doFit && bounds.length > 0) {
@@ -1689,11 +1966,22 @@
         ? `<div style="color:#dc2626;font-weight:700;margin-top:4px;">Catatan: Input ${inputKm.toFixed(2)} km melebihi panjang koridor (${seg.totalKm.toFixed(2)} km), ditampilkan di ujung segmen.</div>`
         : '';
 
+      const anim = formatAnimalStatusText(nm);
+      const gndSummaryTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : 'Belum Ukur';
+      const geoSummaryTxt = `${nm.el !== undefined ? nm.el + ' mdpl' : '-'}${nm.tp ? ', ' + nm.tp : ''}${nm.lu ? ', ' + nm.lu : ''}`;
+      const lpSummaryTxt = (nm.lp && nm.lp.length) ? nm.lp.join(', ') : 'Belum Terpasang';
+      const abSummaryTxt = `${anim.rawanTxt} • ${(nm.ab && nm.ab.length) ? 'Terpasang: ' + nm.ab.join(', ') : 'Belum Terpasang'}`;
+
       document.getElementById('resMeta').innerHTML = `
         <div>Posisi di span: <strong>${distFromAM} m</strong> dari <strong>${tA[0]}</strong> • <strong>${distToBM} m</strong> ke <strong>${tB[0]}</strong></div>
         <div>Tower terdekat: <strong>${nearest.code}</strong> (selisih ±${Math.round(nearest.diffKm * 1000)} m)</div>
         <div>Koordinat estimasi: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
-        ${buildMiniPillsHtml(nm)}
+        <div class="fl-resume-grid">
+          <div class="fl-resume-line"><span class="fl-resume-k">Pentanahan</span><span>: <strong>${gndSummaryTxt}</strong></span></div>
+          <div class="fl-resume-line"><span class="fl-resume-k">Geografis</span><span>: ${geoSummaryTxt}</span></div>
+          <div class="fl-resume-line"><span class="fl-resume-k">Prot. Petir</span><span>: <strong>${lpSummaryTxt}</strong></span></div>
+          <div class="fl-resume-line"><span class="fl-resume-k">Anti Binatang</span><span>: <strong>${abSummaryTxt}</strong></span></div>
+        </div>
         ${warnHtml}
       `;
 
@@ -1702,7 +1990,7 @@
 
       document.getElementById('nearbyCount').textContent = `${nearby.length} tower (±${faultTolerance} km)`;
       document.getElementById('nearbyList').innerHTML = nearby.map((tw, idx) => `
-        <div class="tower-row ${idx === 0 ? 'nearest' : ''}" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${tw.code}')">
+        <div class="tower-row ${idx === 0 ? 'nearest' : ''}" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${tw.code}', 'Selisih ke Fault: ±${Math.round(tw.diffKm * 1000)} m (KM ${tw.kmDir.toFixed(2)})')">
           <div class="tw-info">
             <div class="tw-code">
               ${tw.code}
@@ -1717,12 +2005,17 @@
         </div>
       `).join('');
 
-      // Prepare WhatsApp report text
+      // Prepare WhatsApp report text (lengkap termasuk jenis kerawanan binatang KERA/BURUNG/ULAR)
       const nearbyCodes = nearby.slice(0, 6).map(x => x.code).join(', ');
-      const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : '-';
+      const gndCompWa = [];
+      if (nm.gct !== undefined) gndCompWa.push(`Max CT: ${nm.gct} Ω`);
+      if (nm.gns !== undefined) gndCompWa.push(`NS: ${nm.gns} Ω`);
+      const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})${gndCompWa.length ? ' | ' + gndCompWa.join(', ') : ''}` : '-';
       const geoTxt = `${nm.el !== undefined ? nm.el + ' mdpl' : '-'}${nm.tp ? ' / ' + nm.tp : ''}${nm.lu ? ' / ' + nm.lu : ''}${nm.rs ? ' / R-Soil ' + nm.rs + ' Ω·m' : ''}`;
       const lpTxt = (nm.lp && nm.lp.length) ? nm.lp.join(', ') : 'Belum Terpasang';
-      const abTxt = (nm.ab && nm.ab.length) ? `${nm.ab.join(', ')} (${nm.abr ? 'RAWAN' : 'NON RAWAN'})` : (nm.abr ? 'RAWAN (Belum Terpasang)' : 'Non Rawan / Belum Terpasang');
+      const lpPlanTxt = (nm.lpr && nm.lpr.length) ? ` (Rencana: ${nm.lpr.join(', ')})` : '';
+      const abDevTxt = (nm.ab && nm.ab.length) ? nm.ab.join(', ') : 'Belum Terpasang';
+      const abRtlTxt = (nm.abrtl && nm.abrtl.length) ? ` | RTL: ${nm.abrtl.join(', ')}` : '';
 
       lastReportText = [
         `*ESTIMASI FAULT LOCATOR TRANSMISI — PLN UPT PALEMBANG*`,
@@ -1733,12 +2026,16 @@
         `Twr Dekat  : ${nearest.code} (±${Math.round(nearest.diffKm * 1000)} m)`,
         `Pentanahan : ${gndTxt}`,
         `Geografis  : ${geoTxt}`,
-        `Prot. Petir: ${lpTxt}`,
-        `Anti Bntng : ${abTxt}`,
+        `Prot. Petir: ${lpTxt}${lpPlanTxt}`,
+        `Kerawanan  : ${anim.rawanTxt}${anim.evTxt}`,
+        `Anti Bntng : ${abDevTxt}${abRtlTxt}`,
         `Cek Radius : ${nearbyCodes}`,
         `Koordinat  : ${estLat.toFixed(6)}, ${estLng.toFixed(6)}`,
         `Google Maps: ${gmapsUrl}`
       ].join('\n');
+
+      const faultInfoForDrawer = `Fault ${inputKm.toFixed(2)} km • Span ${tA[0]} s/d ${tB[0]} • Selisih ±${Math.round(nearest.diffKm * 1000)} m`;
+      lastNearestInfo = { seg, raw: nearest.raw, faultInfoText: faultInfoForDrawer };
 
       // Render on Map
       faultOverlayLayer.clearLayers();
@@ -1762,7 +2059,7 @@
         fillOpacity: 0.12
       }).addTo(faultOverlayLayer);
 
-      // Nearby tower pins with full rich popup
+      // Nearby tower pins — click opens non-overlapping Full Resume Drawer!
       nearby.forEach((tw, idx) => {
         const icon = L.divIcon({
           className: '',
@@ -1770,13 +2067,13 @@
           iconSize: [54, 22],
           iconAnchor: [27, 11]
         });
-        const extraFaultHtml = `<div class="pop-kv" style="color:#b45309;font-weight:700;margin-bottom:2px;">Selisih ke Fault: ±${Math.round(tw.diffKm * 1000)} m (KM ${tw.kmDir.toFixed(2)})</div>`;
-        L.marker([tw.lat, tw.lng], { icon })
-          .addTo(faultOverlayLayer)
-          .bindPopup(() => buildTowerPopup(seg, tw.raw, extraFaultHtml));
+        const extraFaultText = `Fault ${inputKm.toFixed(2)} km • Selisih ±${Math.round(tw.diffKm * 1000)} m (KM ${tw.kmDir.toFixed(2)})`;
+        const mk = L.marker([tw.lat, tw.lng], { icon }).addTo(faultOverlayLayer);
+        mk.bindTooltip(`${tw.code} • Klik untuk Resume Full Tower`, { direction: 'top', offset: [0, -10] });
+        mk.on('click', () => openTowerResume(seg, tw.raw, extraFaultText));
       });
 
-      // Pulsing Fault Marker
+      // Pulsing Fault Marker (hover tooltip only — never blocks pins!)
       const pulseIcon = L.divIcon({
         className: '',
         html: `<div class="fault-pulse-wrap"><div class="fault-pulse-ring"></div><div class="fault-pulse-core"></div></div>`,
@@ -1785,34 +2082,29 @@
       });
 
       const faultMarker = L.marker([estLat, estLng], { icon: pulseIcon, zIndexOffset: 1000 })
-        .addTo(faultOverlayLayer)
-        .bindPopup(`
-          <div class="pop-title" style="color:#ed1c24;">TITIK ESTIMASI FAULT (${inputKm.toFixed(2)} km)</div>
-          <div><strong>${seg.id}</strong></div>
-          <div>Span: <strong>${tA[0]} s/d ${tB[0]}</strong></div>
-          <div>Tower Terdekat: <strong>${nearest.code}</strong> (±${Math.round(nearest.diffKm * 1000)} m)</div>
-          <div>Koordinat: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
-          <a class="pop-btn green" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Buka Google Maps</a>
-        `);
+        .addTo(faultOverlayLayer);
+      faultMarker.bindTooltip(`Titik Estimasi Fault: ${inputKm.toFixed(2)} km (Span ${tA[0]}–${tB[0]})`, { direction: 'top', offset: [0, -14] });
+      faultMarker.on('click', () => openTowerResume(seg, nearest.raw, faultInfoForDrawer));
+
+      // Auto-open docked Full Resume Drawer on desktop so everything is visible side-by-side without overlapping map!
+      if (window.innerWidth > 900) {
+        openTowerResume(seg, nearest.raw, faultInfoForDrawer);
+      }
 
       if (shouldZoom) {
         map.setView([estLat, estLng], 15, { animate: true });
-        faultMarker.openPopup();
       } else {
         map.panTo([estLat, estLng], { animate: true });
       }
     }
 
-    function zoomToTowerRich(segId, code) {
+    function zoomToTowerRich(segId, code, faultInfoText = '') {
       const seg = DATA.segments.find(s => s.id === segId);
       if (!seg) return;
       const t = seg.towers.find(x => x[0] === code);
       if (!t) return;
+      openTowerResume(seg, t, faultInfoText);
       map.setView([t[2], t[3]], 16, { animate: true });
-      L.popup({ maxWidth: 330 })
-        .setLatLng([t[2], t[3]])
-        .setContent(buildTowerPopup(seg, t))
-        .openOn(map);
     }
 
     function copyReportWA() {
