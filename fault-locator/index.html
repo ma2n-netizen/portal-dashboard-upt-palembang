@@ -1270,7 +1270,7 @@
       if (!el) return;
       if (activeMapTheme === 'grounding') {
         el.innerHTML = `
-          <div class="legend-title">Pentanahan Kaki Tower (CT Ring / NS)</div>
+          <div class="legend-title">Pentanahan Kaki Tower (R Paralel CT Ring / NS)</div>
           <div class="legend-row"><span class="kv-dot" style="background:#10b981"></span> Baik (≤ 5 Ω)</div>
           <div class="legend-row"><span class="kv-dot" style="background:#f59e0b"></span> Waspada (5 – 10 Ω)</div>
           <div class="legend-row"><span class="kv-dot" style="background:#ef4444"></span> Tinggi / Kritis (&gt; 10 Ω)</div>
@@ -1341,8 +1341,15 @@
       const kmFromEnd = Math.max(0, seg.totalKm - cumKm);
       const gc = getGroundingClass(m.g);
 
+      const gndCompParts = [];
+      if (m.gct !== undefined) gndCompParts.push(`Max CT Ring: ${m.gct} Ω`);
+      if (m.gns !== undefined) gndCompParts.push(`NS: ${m.gns} Ω`);
+      const gndCompHtml = gndCompParts.length
+        ? `<div class="pop-kv" style="font-size:10.5px;color:#64748b;">Pembanding: ${gndCompParts.join(' • ')}</div>`
+        : '';
+
       const gndHtml = (m.g !== undefined && m.g !== null)
-        ? `<strong>${m.g} Ω</strong> <span class="mini-pill ${gc.pill}">${m.gs || 'Ukur'}${m.gst ? ' • ' + m.gst : ''}</span>${m.gns !== undefined ? `<div class="pop-kv" style="font-size:10.5px;color:#64748b;">Pembanding NS: ${m.gns} Ω</div>` : ''}`
+        ? `<strong>${m.g} Ω</strong> <span class="mini-pill ${gc.pill}">${m.gs || 'Ukur'}${m.gst ? ' • ' + m.gst : ''}</span>${gndCompHtml}`
         : `<span class="mini-pill mp-gray">Belum ada data ukur</span>`;
 
       const lpHtml = (m.lp && m.lp.length > 0)
