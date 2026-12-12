@@ -1685,7 +1685,6 @@
             <strong style="font-size:13px;color:var(--pln-navy);">${m.g !== undefined ? m.g + ' Ω' : 'Belum Ukur'}</strong>
             <span class="mini-pill ${gc.pill}" style="margin-left:4px;">${m.gs || '-'}${m.gst ? ' • ' + m.gst : ''}</span>
           </div>
-          ${gndCompParts.length ? `<div class="rd-kv" style="margin-top:4px;font-size:10.5px;">Pembanding: <strong>${gndCompParts.join(' | ')}</strong></div>` : ''}
         </div>
 
         <div class="rd-block">
@@ -1715,8 +1714,8 @@
       document.getElementById('rdCopyBtn').style.display = 'inline-flex';
       document.getElementById('rdBackSummaryBtn').style.display = 'inline-flex';
 
-      // Build WA text for this specific tower
-      const gndWa = m.g !== undefined ? `${m.g} Ω (${m.gs}${m.gst ? ' - ' + m.gst : ''})${gndCompParts.length ? ' | ' + gndCompParts.join(', ') : ''}` : 'Belum Ukur';
+      // Build WA text for this specific tower (hanya 1 nilai acuan: CT Ring jika ada, else NS)
+      const gndWa = m.g !== undefined ? `${m.g} Ω (${m.gs}${m.gst ? ' - ' + m.gst : ''})` : 'Belum Ukur';
       const lpWa = (m.lp && m.lp.length) ? m.lp.join(', ') : 'Belum Terpasang';
       const abDevWa = (m.ab && m.ab.length) ? m.ab.join(', ') : 'Belum Terpasang';
       lastTowerResumeWA = [
@@ -2084,12 +2083,9 @@
         </div>
       `).join('');
 
-      // Prepare WhatsApp report text (lengkap termasuk jenis kerawanan binatang KERA/BURUNG/ULAR)
+      // Prepare WhatsApp report text (lengkap termasuk jenis kerawanan binatang KERA/BURUNG/ULAR, 1 nilai pentanahan acuan)
       const nearbyCodes = nearby.slice(0, 6).map(x => x.code).join(', ');
-      const gndCompWa = [];
-      if (nm.gct !== undefined) gndCompWa.push(`Max CT: ${nm.gct} Ω`);
-      if (nm.gns !== undefined) gndCompWa.push(`NS: ${nm.gns} Ω`);
-      const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})${gndCompWa.length ? ' | ' + gndCompWa.join(', ') : ''}` : '-';
+      const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : '-';
       const geoTxt = `${nm.el !== undefined ? nm.el + ' mdpl' : '-'}${nm.tp ? ' / ' + nm.tp : ''}${nm.lu ? ' / ' + nm.lu : ''}${nm.rs ? ' / R-Soil ' + nm.rs + ' Ω·m' : ''}`;
       const lpTxt = (nm.lp && nm.lp.length) ? nm.lp.join(', ') : 'Belum Terpasang';
       const lpPlanTxt = (nm.lpr && nm.lpr.length) ? ` (Rencana: ${nm.lpr.join(', ')})` : '';
