@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/towers_data.js"></script>
+  <script src="data/towers_data.js?v=20261212-3"></script>
   <style>
     :root {
       --pln-navy: #002b54;
@@ -673,20 +673,20 @@
       z-index: 1;
     }
 
-    /* Docked Landscape Bottom Resume Bar (Wide 4-column horizontal strip — never covers map!) */
+    /* Docked Landscape Bottom Bar — always clean & visible, zero floating popups on map! */
     .resume-drawer {
-      display: none;
+      display: flex;
       width: 100%;
       background: #ffffff;
       border-top: 2px solid var(--pln-cyan);
       flex-direction: column;
       flex-shrink: 0;
       z-index: 25;
-      box-shadow: 0 -4px 18px rgba(0, 43, 84, 0.10);
+      box-shadow: 0 -4px 16px rgba(0, 43, 84, 0.08);
     }
 
-    .resume-drawer.open {
-      display: flex;
+    .resume-drawer.minimized .rd-body {
+      display: none;
     }
 
     .rd-header {
@@ -958,42 +958,30 @@
       overflow-y: auto;
     }
 
-    /* Floating Map Legend */
-    .map-legend {
-      position: absolute;
-      bottom: 14px;
-      left: 12px;
-      z-index: 450;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(0, 43, 84, 0.14);
-      border-radius: 11px;
-      padding: 8px 11px;
-      box-shadow: 0 4px 14px rgba(0, 43, 84, 0.12);
-      font-size: 11px;
-      color: var(--pln-navy);
-      pointer-events: auto;
-    }
-
-    .legend-title {
-      font-weight: 800;
-      margin-bottom: 4px;
-      font-size: 11px;
-    }
-
-    .legend-row {
+    /* Inline compact legend inside map top bar (never covers map!) */
+    .inline-legend {
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 3px;
-      font-weight: 600;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 10.8px;
+      font-weight: 700;
       color: #334155;
+      padding: 2px 4px;
+    }
+
+    .inline-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .legend-line {
-      width: 18px;
+      width: 14px;
       height: 3.5px;
       border-radius: 3px;
+      display: inline-block;
     }
 
     /* Pulsing Fault Marker */
@@ -1320,7 +1308,7 @@
 
     <!-- RIGHT INTERACTIVE MAP + DOCKED FULL RESUME DRAWER -->
     <main class="map-wrap">
-      <!-- Non-overlapping Top Map Toolbar -->
+      <!-- Non-overlapping Top Map Toolbar + Inline Legend -->
       <div class="map-top-bar">
         <div class="map-top-group">
           <button type="button" class="map-reset-btn" onclick="resetMapView()">
@@ -1335,26 +1323,27 @@
             <button type="button" class="theme-chip" data-mode="elevation" onclick="setMapTheme('elevation', this)">Geografis</button>
           </div>
         </div>
+        <div class="inline-legend" id="mapLegend"></div>
       </div>
 
-      <!-- Map Canvas + Docked Side Resume Drawer -->
+      <!-- Map Canvas (100% bersih tanpa kotak overlay) + Landscape Bottom Info Bar -->
       <div class="map-stage">
         <div class="map-canvas-box">
           <div id="map"></div>
-          <div class="map-legend" id="mapLegend"></div>
         </div>
 
-        <!-- LANDSCAPE BOTTOM FULL TOWER RESUME BAR (Ringkas 4 kolom horizontal, tidak menutupi peta) -->
+        <!-- LANDSCAPE BOTTOM BAR: Ringkasan Seluruh Tower / Detail Tower Terpilih -->
         <section class="resume-drawer" id="resumeDrawer">
           <div class="rd-header">
             <div class="rd-title-wrap">
-              <span class="rd-title" id="rdTitle">Resume Tower</span>
+              <span class="rd-title" id="rdTitle">Ringkasan Seluruh Tower</span>
               <span class="rd-sub" id="rdSub">-</span>
             </div>
             <div class="rd-head-actions">
-              <a class="rd-btn-mini gmaps" id="rdGmapsBtn" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
-              <button type="button" class="rd-btn-mini" onclick="copyTowerResumeWA()">Salin WA</button>
-              <button type="button" class="rd-close" onclick="closeTowerResume()" title="Tutup resume">&times;</button>
+              <button type="button" class="rd-btn-mini" id="rdBackSummaryBtn" style="display:none;" onclick="renderAllTowersSummary()">Ringkasan Semua</button>
+              <a class="rd-btn-mini gmaps" id="rdGmapsBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Google Maps</a>
+              <button type="button" class="rd-btn-mini" id="rdCopyBtn" onclick="copyTowerResumeWA()" style="display:none;">Salin WA</button>
+              <button type="button" class="rd-close" id="rdToggleBtn" onclick="toggleResumeBar()" title="Sembunyikan / Tampilkan bar">&minus;</button>
             </div>
           </div>
           <div class="rd-body" id="rdBody"></div>
@@ -1402,6 +1391,7 @@
       populateSegmentDropdown();
       renderAllCorridors();
       renderSegmentList();
+      renderAllTowersSummary();
     }
 
     function initMap() {
@@ -1491,46 +1481,134 @@
       if (!el) return;
       if (activeMapTheme === 'grounding') {
         el.innerHTML = `
-          <div class="legend-title">Pentanahan Kaki Tower (R Paralel CT Ring / NS)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#10b981"></span> Baik (≤ 5 Ω)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#f59e0b"></span> Waspada (5 – 10 Ω)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#ef4444"></span> Tinggi / Kritis (&gt; 10 Ω)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#94a3b8"></span> Belum Ada Data</div>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#10b981"></span> ≤5 Ω</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#f59e0b"></span> 5–10 Ω</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#ef4444"></span> &gt;10 Ω</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#94a3b8"></span> N/A</span>
         `;
       } else if (activeMapTheme === 'lightning') {
         el.innerHTML = `
-          <div class="legend-title">Proteksi Petir Tower</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#0284c7"></span> Terpasang (MRG/MGGS/TLA/dll)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#f59e0b"></span> Rencana Pemasangan</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#94a3b8"></span> Belum Terpasang</div>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#0284c7"></span> Terpasang</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#f59e0b"></span> Rencana</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#94a3b8"></span> Belum</span>
         `;
       } else if (activeMapTheme === 'animal') {
         el.innerHTML = `
-          <div class="legend-title">Proteksi Anti Binatang</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#10b981"></span> Terpasang Proteksi AB</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#ef4444"></span> Rawan • Belum Terpasang</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#94a3b8"></span> Non Rawan / Belum Data</div>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#10b981"></span> Terpasang AB</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#ef4444"></span> Rawan Belum</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#94a3b8"></span> Non Rawan</span>
         `;
       } else if (activeMapTheme === 'elevation') {
         el.innerHTML = `
-          <div class="legend-title">Geografis &amp; Elevasi Tower</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#10b981"></span> &lt; 30 mdpl (Dataran Rendah)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#eab308"></span> 30 – 80 mdpl (Landai)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#f97316"></span> 80 – 150 mdpl (Perbukitan)</div>
-          <div class="legend-row"><span class="kv-dot" style="background:#dc2626"></span> &gt; 150 mdpl (Dataran Tinggi)</div>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#10b981"></span> &lt;30m</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#eab308"></span> 30–80m</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#f97316"></span> 80–150m</span>
+          <span class="inline-legend-item"><span class="kv-dot" style="background:#dc2626"></span> &gt;150m</span>
         `;
       } else {
         el.innerHTML = `
-          <div class="legend-title">Legenda Peta Transmisi</div>
-          <div class="legend-row"><span class="legend-line" style="background:var(--kv275)"></span> SUTET 275 kV</div>
-          <div class="legend-row"><span class="legend-line" style="background:var(--kv150)"></span> SUTT 150 kV</div>
-          <div class="legend-row"><span class="legend-line" style="background:var(--kv70)"></span> SUTT 70 kV</div>
-          <div class="legend-row">
-            <span style="width:12px;height:12px;border-radius:50%;background:var(--pln-red);border:2px solid var(--pln-yellow);display:inline-block;margin-left:4px;margin-right:4px;"></span>
-            Titik Estimasi Fault
-          </div>
+          <span class="inline-legend-item"><span class="legend-line" style="background:var(--kv275)"></span> 275 kV</span>
+          <span class="inline-legend-item"><span class="legend-line" style="background:var(--kv150)"></span> 150 kV</span>
+          <span class="inline-legend-item"><span class="legend-line" style="background:var(--kv70)"></span> 70 kV</span>
         `;
       }
+    }
+
+    function renderAllTowersSummary(segFilterId = null) {
+      const targetSegs = segFilterId
+        ? DATA.segments.filter(s => s.id === segFilterId)
+        : DATA.segments.filter(s => activeVoltages.has(s.kv) && (activeMapRegion === 'ALL' || s.region === activeMapRegion));
+
+      let totalTwr = 0, totalKm = 0;
+      let gOk = 0, gWarn = 0, gHigh = 0, gNa = 0;
+      let lpYes = 0, lpPlan = 0;
+      let abRawan = 0, abYes = 0, abKera = 0, abBurung = 0, abUlar = 0;
+      let elMin = Infinity, elMax = -Infinity;
+
+      targetSegs.forEach(seg => {
+        totalKm += seg.totalKm;
+        seg.towers.forEach(t => {
+          totalTwr++;
+          const m = t[5] || {};
+          if (m.g === undefined || m.g === null) gNa++;
+          else if (m.g <= 5) gOk++;
+          else if (m.g <= 10) gWarn++;
+          else gHigh++;
+
+          if (m.lp && m.lp.length) lpYes++;
+          else if (m.lpr && m.lpr.length) lpPlan++;
+
+          if (m.abr) {
+            abRawan++;
+            const k = (m.abb || '').toUpperCase();
+            if (k.includes('KERA')) abKera++;
+            if (k.includes('BURUNG')) abBurung++;
+            if (k.includes('ULAR')) abUlar++;
+          }
+          if (m.ab && m.ab.length) abYes++;
+
+          if (m.el !== undefined && m.el !== null) {
+            if (m.el < elMin) elMin = m.el;
+            if (m.el > elMax) elMax = m.el;
+          }
+        });
+      });
+
+      const scopeTitle = segFilterId ? `Ringkasan Segmen: ${segFilterId}` : `Ringkasan Seluruh Tower (${activeMapRegion === 'ALL' ? 'Semua Wilayah' : activeMapRegion})`;
+      document.getElementById('rdTitle').textContent = scopeTitle;
+      document.getElementById('rdSub').textContent = `${targetSegs.length} Penghantar • ${totalTwr.toLocaleString('id-ID')} Tower • ${totalKm.toFixed(1)} km • Klik titik tower di peta untuk detail`;
+
+      document.getElementById('rdBackSummaryBtn').style.display = 'none';
+      document.getElementById('rdGmapsBtn').style.display = 'none';
+      document.getElementById('rdCopyBtn').style.display = 'none';
+
+      document.getElementById('rdBody').innerHTML = `
+        <div class="rd-block">
+          <div class="rd-block-title">Pentanahan (R Paralel CT Ring / NS)</div>
+          <div class="pop-badges">
+            <span class="mini-pill mp-ok">Baik ≤5Ω: ${gOk}</span>
+            <span class="mini-pill mp-warn">5–10Ω: ${gWarn}</span>
+            <span class="mini-pill mp-bad">&gt;10Ω: ${gHigh}</span>
+            ${gNa ? `<span class="mini-pill mp-gray">N/A: ${gNa}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="rd-block">
+          <div class="rd-block-title">Geografis &amp; Elevasi</div>
+          <div class="rd-kv">Rentang Elevasi: <strong>${elMin < Infinity ? elMin.toFixed(0) + ' – ' + elMax.toFixed(0) + ' mdpl' : '-'}</strong></div>
+          <div class="rd-kv">Koridor Aktif: <strong>${targetSegs.length} segmen</strong> (${totalTwr.toLocaleString('id-ID')} tower)</div>
+        </div>
+
+        <div class="rd-block">
+          <div class="rd-block-title">Proteksi Petir</div>
+          <div class="pop-badges">
+            <span class="mini-pill mp-blue">Terpasang: ${lpYes} twr</span>
+            <span class="mini-pill mp-warn">Rencana: ${lpPlan} twr</span>
+          </div>
+          <div class="rd-kv" style="margin-top:3px;">Cakupan: <strong>${totalTwr ? ((lpYes / totalTwr) * 100).toFixed(1) : 0}%</strong> tower</div>
+        </div>
+
+        <div class="rd-block">
+          <div class="rd-block-title">Kerawanan &amp; Anti Binatang</div>
+          <div class="pop-badges">
+            <span class="mini-pill mp-bad">Rawan: ${abRawan}</span>
+            <span class="mini-pill mp-ok">Terpasang AB: ${abYes}</span>
+          </div>
+          <div class="rd-kv" style="margin-top:3px;">Kera: <strong>${abKera}</strong> • Burung: <strong>${abBurung}</strong> • Ular: <strong>${abUlar}</strong></div>
+        </div>
+      `;
+
+      const drawer = document.getElementById('resumeDrawer');
+      drawer.classList.remove('minimized');
+      document.getElementById('rdToggleBtn').innerHTML = '&minus;';
+      setTimeout(() => map.invalidateSize(), 180);
+    }
+
+    function toggleResumeBar() {
+      const drawer = document.getElementById('resumeDrawer');
+      const isMin = drawer.classList.toggle('minimized');
+      document.getElementById('rdToggleBtn').innerHTML = isMin ? '+' : '&minus;';
+      setTimeout(() => map.invalidateSize(), 180);
     }
 
     function renderThematicOverlay() {
@@ -1633,6 +1711,9 @@
 
       const gmapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
       document.getElementById('rdGmapsBtn').href = gmapsUrl;
+      document.getElementById('rdGmapsBtn').style.display = 'inline-flex';
+      document.getElementById('rdCopyBtn').style.display = 'inline-flex';
+      document.getElementById('rdBackSummaryBtn').style.display = 'inline-flex';
 
       // Build WA text for this specific tower
       const gndWa = m.g !== undefined ? `${m.g} Ω (${m.gs}${m.gst ? ' - ' + m.gst : ''})${gndCompParts.length ? ' | ' + gndCompParts.join(', ') : ''}` : 'Belum Ukur';
@@ -1653,11 +1734,9 @@
       ].join('\n');
 
       const drawer = document.getElementById('resumeDrawer');
-      const wasOpen = drawer.classList.contains('open');
-      drawer.classList.add('open');
-      if (!wasOpen) {
-        setTimeout(() => map.invalidateSize(), 240);
-      }
+      drawer.classList.remove('minimized');
+      document.getElementById('rdToggleBtn').innerHTML = '&minus;';
+      setTimeout(() => map.invalidateSize(), 180);
     }
 
     function closeTowerResume() {
@@ -1786,6 +1865,7 @@
 
     function focusSegment(segId) {
       drawSegmentTowers(segId, true);
+      renderAllTowersSummary(segId);
       document.querySelectorAll('.seg-item').forEach(el => {
         el.classList.toggle('active', el.dataset.seg === segId);
       });
@@ -2134,6 +2214,7 @@
       }
       renderAllCorridors();
       renderSegmentList();
+      renderAllTowersSummary();
     }
 
     function setMapRegion(reg, btn) {
@@ -2142,6 +2223,7 @@
       btn.classList.add('active');
       renderAllCorridors();
       renderSegmentList();
+      renderAllTowersSummary();
       fitVisibleCorridors();
     }
 
@@ -2220,6 +2302,7 @@
       activeFocusedSegId = null;
       faultOverlayLayer.clearLayers();
       selectedSegTowersLayer.clearLayers();
+      renderAllTowersSummary();
       fitVisibleCorridors();
     }
 
