@@ -658,9 +658,23 @@
     $('tab-btn-rx').addEventListener('click', () => switchTab('rx'));
     $('tab-btn-hbs').addEventListener('click', () => switchTab('hbs'));
 
-    // Global helpers for inline buttons
+    // Global helpers for inline buttons & OCR module
     window._loadSample = loadSampleById;
     window._switchTab = switchTab;
+    window._applyOcrData = data => {
+      setMode(data.mode || 'primary');
+      $('in-va-mag').value = data.va[0]; $('in-va-ang').value = data.va[1];
+      $('in-vb-mag').value = data.vb[0]; $('in-vb-ang').value = data.vb[1];
+      $('in-vc-mag').value = data.vc[0]; $('in-vc-ang').value = data.vc[1];
+      $('in-ia-mag').value = data.ia[0]; $('in-ia-ang').value = data.ia[1];
+      $('in-ib-mag').value = data.ib[0]; $('in-ib-ang').value = data.ib[1];
+      $('in-ic-mag').value = data.ic[0]; $('in-ic-ang').value = data.ic[1];
+      if (!$('case-title').value.trim()) {
+        $('case-title').value = `Hasil Scan Foto DFR (${new Date().toLocaleTimeString('id-ID')})`;
+      }
+      recalculate();
+      switchTab('calc');
+    };
     window._loadHistory = idx => {
       const h = getHistory()[idx];
       if (!h) return;

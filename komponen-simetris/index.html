@@ -6,6 +6,7 @@
   <title>Dashboard Analisa Gangguan Komponen Simetris — PT PLN (Persero) UPT Palembang</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
     body {
@@ -95,6 +96,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="btn-open-ocr" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white shadow-md shadow-sky-500/25 transition">
+          📷 Scan Foto DFR (OCR)
+        </button>
         <button id="btn-open-paste" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 transition">
           📋 Quick Paste DFR
         </button>
@@ -488,6 +492,118 @@
 
   </main>
 
+  <!-- MODAL SCAN FOTO DFR (OCR CLIENT-SIDE) -->
+  <div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="glass-card rounded-2xl max-w-4xl w-full p-5 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-sky-400">📷 Scan Foto Rekaman DFR / COMTRADE (OCR Otomatis)</h3>
+          <p class="text-[11px] text-slate-400">Unggah screenshot DFR (WaveView, NARI, SIGRA, WaveWin, Excel) atau langsung tekan <b>Ctrl+V</b> untuk menempel gambar.</p>
+        </div>
+        <button id="btn-close-ocr" class="text-slate-400 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <!-- Drop Zone -->
+      <div id="ocr-drop-zone" class="border-2 border-dashed border-slate-600/70 rounded-xl p-4 text-center transition">
+        <input id="ocr-file-input" type="file" accept="image/*" class="hidden" />
+        <label for="ocr-file-input" class="cursor-pointer inline-flex flex-col items-center gap-1.5">
+          <span class="text-2xl">🖼️</span>
+          <span class="text-xs font-bold text-sky-300">Klik untuk pilih foto, seret (drag &amp; drop) ke sini, atau tekan Ctrl+V</span>
+          <span class="text-[11px] text-slate-400">Diproses 100% lokal di browser Anda (aman, tanpa unggah ke server luar)</span>
+        </label>
+      </div>
+
+      <!-- Workspace Preview & Crop -->
+      <div id="ocr-workspace" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] font-semibold text-slate-400">Area Baca:</label>
+            <select id="ocr-crop-preset" class="px-2.5 py-1 rounded-lg text-xs font-semibold">
+              <option value="dfr-right">Auto Tabel Kanan DFR (WaveView / NARI)</option>
+              <option value="full">Seluruh Gambar (Sudah Di-Crop)</option>
+              <option value="center">Tengah Gambar</option>
+              <option value="left">Sisi Kiri Gambar</option>
+              <option value="custom">Area Kustom (Seret di Gambar)</option>
+            </select>
+          </div>
+          <button id="btn-run-ocr" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white shadow-md transition">
+            🔍 Baca Angka (OCR)
+          </button>
+        </div>
+
+        <div class="flex justify-center bg-slate-950/60 rounded-xl p-2 border border-slate-700/50 overflow-hidden">
+          <canvas id="ocr-preview-canvas" class="max-w-full h-auto cursor-crosshair rounded"></canvas>
+        </div>
+        <div id="ocr-status" class="text-xs text-sky-300 font-medium"></div>
+      </div>
+
+      <!-- Hasil Ekstraksi yang Bisa Dikoreksi Sebelum Diterapkan -->
+      <div id="ocr-result-box" class="hidden space-y-3 pt-2 border-t border-slate-700/50">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Verifikasi Hasil Pembacaan OCR</h4>
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] text-slate-400 font-semibold">Mode Terdeteksi:</label>
+            <select id="ocr-detected-mode" class="px-2.5 py-1 rounded-lg text-xs font-bold">
+              <option value="secondary">Sekunder (CT/CVT)</option>
+              <option value="primary">Primer (Volt/Ampere)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-700/50 space-y-1.5">
+            <div class="text-[11px] font-bold text-sky-300">Tegangan (RMS &amp; Sudut °)</div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-red-400">VA</span>
+              <input id="ocr-va-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-va-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-amber-400">VB</span>
+              <input id="ocr-vb-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-vb-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-blue-400">VC</span>
+              <input id="ocr-vc-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-vc-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-700/50 space-y-1.5">
+            <div class="text-[11px] font-bold text-emerald-300">Arus (RMS &amp; Sudut °)</div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-red-400">IA</span>
+              <input id="ocr-ia-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-ia-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-amber-400">IB</span>
+              <input id="ocr-ib-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-ib-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+              <span class="col-span-2 font-bold text-blue-400">IC</span>
+              <input id="ocr-ic-mag" type="number" step="any" placeholder="Mag" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+              <input id="ocr-ic-ang" type="number" step="any" placeholder="Sudut" class="col-span-5 px-2 py-1 rounded font-mono text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <details class="text-[11px] text-slate-400">
+          <summary class="cursor-pointer hover:text-slate-200">Lihat Teks Mentah Hasil OCR</summary>
+          <textarea id="ocr-raw-text" rows="4" readonly class="w-full mt-1.5 p-2 rounded-lg font-mono text-[10px]"></textarea>
+        </details>
+
+        <div class="flex justify-end gap-2">
+          <button id="btn-apply-ocr" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md transition">
+            ✅ Terapkan ke Kalkulator &amp; Analisa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL QUICK PASTE -->
   <div id="quick-paste-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-3">
@@ -503,8 +619,9 @@
     </div>
   </div>
 
-  <script src="data/samples_data.js?v=20261214-1"></script>
-  <script src="js/engine.js?v=20261214-1"></script>
-  <script src="js/app.js?v=20261214-1"></script>
+  <script src="data/samples_data.js?v=20261214-2"></script>
+  <script src="js/engine.js?v=20261214-2"></script>
+  <script src="js/app.js?v=20261214-2"></script>
+  <script src="js/ocr_dfr.js?v=20261214-2"></script>
 </body>
 </html>
