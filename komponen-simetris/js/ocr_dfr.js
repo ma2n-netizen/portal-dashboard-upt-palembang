@@ -137,11 +137,14 @@ window.DfrOcr = (function () {
   function drawPreviewCanvas() {
     const canvas = $('ocr-preview-canvas');
     if (!canvas || !loadedImg) return;
-    const maxW = 760;
-    const scale = Math.min(1, maxW / loadedImg.width);
+    // Gunakan resolusi tinggi (hingga resolusi asli gambar / 1600px) agar preview tidak kabur
+    const maxW = Math.min(loadedImg.width, 1600);
+    const scale = maxW / loadedImg.width;
     canvas.width = Math.round(loadedImg.width * scale);
     canvas.height = Math.round(loadedImg.height * scale);
     const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
 
     const rx = cropRect.x * canvas.width;
@@ -149,14 +152,14 @@ window.DfrOcr = (function () {
     const rw = cropRect.w * canvas.width;
     const rh = cropRect.h * canvas.height;
 
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.50)';
     ctx.fillRect(0, 0, canvas.width, ry);
     ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
     ctx.fillRect(0, ry, rx, rh);
     ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
 
     ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = Math.max(2.5, canvas.width / 350);
     ctx.strokeRect(rx, ry, rw, rh);
   }
 
@@ -336,23 +339,17 @@ window.DfrOcr = (function () {
   }
 
   // Parsing angka untuk TEGANGAN & ARUS (RMS):
-  // Jika rmsAsThousands = true, koma (atau titik dengan 3 digit di belakangnya) adalah pemisah ribuan (×1000)
+  // Jika rmsAsThousands = true, koma/titik dengan 1-3 digit di depan & 3 digit di belakang adalah ribuan (×1000)
   // Contoh: "56,189" -> 56189, "7,315" -> 7315, "0,261" -> 261, "1,270" -> 1270
+  // Namun bila sudah >= 4 digit di depan titik/koma (mis. WaveWin Primary "76451.209"), tetap desimal!
   function parseRmsToken(tok, rmsAsThousands = true) {
     if (!tok) return null;
     const clean = tok.replace(/[°*ºo'’`|\[\]]/g, '').trim();
     if (!/^-?\d+(?:[.,]\d+)?$/.test(clean)) return null;
-    if (rmsAsThousands) {
-      // Koma selalu pemisah ribuan; titik dengan tepat 3 digit di belakangnya juga diperlakukan sebagai ribuan
-      if (clean.includes(',')) {
-        const noSep = clean.replace(/,/g, '');
-        const n = parseFloat(noSep);
-        return isNaN(n) ? null : Math.abs(n);
-      }
-      if (/^-?\d+\.\d{3}$/.test(clean)) {
-        const n = parseFloat(clean.replace(/\./g, ''));
-        return isNaN(n) ? null : Math.abs(n);
-      }
+    if (rmsAsThousands && /^-?\d{1,3}[.,]\d{3}$/.test(clean)) {
+      const noSep = clean.replace(/[.,]/g, '');
+      const n = parseFloat(noSep);
+      return isNaN(n) ? null : Math.abs(n);
     }
     const n = parseFloat(clean.replace(',', '.'));
     return isNaN(n) ? null : Math.abs(n);
