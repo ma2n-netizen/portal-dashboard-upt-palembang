@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analisa Gangguan Komponen Simetris — PT PLN (Persero) UPT Palembang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    input[type="number"], input[type="text"], select, textarea {
+      background-color: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    /* TEMA PLN CERAH */
+    body.theme-pln {
+      background: linear-gradient(180deg, #e8f2fc 0%, #f4f8fc 45%, #eef4f9 100%);
+      color: #0f172a;
+    }
+    body.theme-pln header {
+      background: linear-gradient(90deg, #004785 0%, #005ca9 58%, #008ca8 100%) !important;
+      border-bottom: 3px solid #ffd100 !important;
+      color: #ffffff;
+    }
+    body.theme-pln .glass-card {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid rgba(0, 82, 155, 0.15) !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+    body.theme-pln input[type="number"],
+    body.theme-pln input[type="text"],
+    body.theme-pln select,
+    body.theme-pln textarea {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.theme-pln .text-slate-300,
+    body.theme-pln .text-slate-400 { color: #475569 !important; }
+    body.theme-pln header .text-slate-300,
+    body.theme-pln header .text-slate-400 { color: #e0f2fe !important; }
+    body.theme-pln .bg-slate-800\/40,
+    body.theme-pln .bg-slate-800\/50,
+    body.theme-pln .bg-slate-900\/40,
+    body.theme-pln .bg-slate-900\/50 {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-pln .text-sky-300 { color: #0284c7 !important; }
+    body.theme-pln .text-sky-400 { color: #0369a1 !important; }
+    body.theme-pln .border-slate-700\/40,
+    body.theme-pln .border-slate-700\/50 { border-color: #e2e8f0 !important; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 border-b border-slate-700/60 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 font-extrabold text-white text-lg">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+            Analisa Gangguan Komponen Simetris <span class="text-sky-400 text-xs font-bold align-middle ml-1 px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30">Rev 03</span>
+          </h1>
+          <p class="text-xs text-slate-400">PT PLN (Persero) UPT Palembang — Kalkulator Fasor, Impedansi HBS &amp; Prediksi Penyebab Gangguan</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="btn-open-paste" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 transition">
+          📋 Quick Paste DFR
+        </button>
+        <button id="btn-save-history" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 transition">
+          💾 Simpan
+        </button>
+        <button id="btn-export-csv" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/60 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+          ⬇ CSV
+        </button>
+        <button id="btn-print" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/60 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+          🖨 Cetak
+        </button>
+        <button id="btn-theme" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 transition">
+          ☀️ Tema PLN Cerah
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- NAVIGASI TAB -->
+    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex flex-wrap gap-2">
+        <button id="tab-btn-calc" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition">
+          ⚡ Kalkulator &amp; Diagram Fasor
+        </button>
+        <button id="tab-btn-rx" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/70 border border-slate-700/50 transition">
+          🎯 Peta Impedansi (R–X) &amp; 23 Kasus Historis
+        </button>
+        <button id="tab-btn-hbs" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/70 border border-slate-700/50 transition">
+          📐 4 Skenario HBS &amp; Audit Rumus Rev03
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <select id="sample-select" class="w-full sm:w-72 px-3 py-2 rounded-xl text-xs font-medium"></select>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: KALKULATOR & DIAGRAM FASOR -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-calc" class="space-y-5">
+
+      <!-- BARIS 1: INPUT + DIAGNOSA UTAMA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- PANEL INPUT -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-400">Input Rekaman Gangguan</h2>
+              <p class="text-[11px] text-slate-400">Masukkan Magnitude &amp; Sudut Fasa (Derajat) dari Relai / DFR</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="btn-mode-prim" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-md">Primer</button>
+              <button id="btn-mode-sec" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600/50 text-slate-300">Sekunder</button>
+            </div>
+          </div>
+
+          <!-- Nama Kasus -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Identitas Kasus / Penghantar (Opsional)</label>
+            <input id="case-title" type="text" placeholder="Contoh: SUTT 150 kV Lahat - Gumawang #0163" class="w-full px-3 py-1.5 rounded-lg text-xs" />
+          </div>
+
+          <!-- Panel Rasio CT/CVT (Hanya Mode Sekunder) -->
+          <div id="ratio-panel" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-amber-300">CT Primer (A)</label>
+              <input id="in-ct-prim" type="number" step="any" value="800" class="calc-input w-full mt-0.5 px-2 py-1 rounded text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-amber-300">CT Sekunder (A)</label>
+              <input id="in-ct-sec" type="number" step="any" value="1" class="calc-input w-full mt-0.5 px-2 py-1 rounded text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-amber-300">CVT Primer (V)</label>
+              <input id="in-cvt-prim" type="number" step="any" value="150000" class="calc-input w-full mt-0.5 px-2 py-1 rounded text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-amber-300">CVT Sekunder (V)</label>
+              <input id="in-cvt-sec" type="number" step="any" value="100" class="calc-input w-full mt-0.5 px-2 py-1 rounded text-xs font-mono" />
+            </div>
+          </div>
+
+          <!-- Tabel Input V & I -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Tegangan -->
+            <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-700/50 space-y-2">
+              <div id="unit-v-label" class="text-xs font-bold text-sky-300">Tegangan Primer (Volt)</div>
+              <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-400 font-semibold">
+                <div class="col-span-2">Fasa</div>
+                <div class="col-span-6">Magnitude</div>
+                <div class="col-span-4">Sudut (°)</div>
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-red-400">VA</span>
+                <input id="in-va-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-va-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-amber-400">VB</span>
+                <input id="in-vb-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-vb-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-blue-400">VC</span>
+                <input id="in-vc-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-vc-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+            </div>
+
+            <!-- Arus -->
+            <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-700/50 space-y-2">
+              <div id="unit-i-label" class="text-xs font-bold text-emerald-300">Arus Primer (Ampere)</div>
+              <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-400 font-semibold">
+                <div class="col-span-2">Fasa</div>
+                <div class="col-span-6">Magnitude</div>
+                <div class="col-span-4">Sudut (°)</div>
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-red-400">IA</span>
+                <input id="in-ia-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-ia-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-amber-400">IB</span>
+                <input id="in-ib-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-ib-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <span class="col-span-2 text-xs font-bold text-blue-400">IC</span>
+                <input id="in-ic-mag" type="number" step="any" class="calc-input col-span-6 px-2 py-1 rounded text-xs font-mono" />
+                <input id="in-ic-ang" type="number" step="any" class="calc-input col-span-4 px-2 py-1 rounded text-xs font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Faktor Konteks Opsional -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Konteks Cuaca / LDS (Opsional)</label>
+              <select id="ctx-weather" class="calc-input w-full px-2.5 py-1.5 rounded-lg text-xs">
+                <option value="unknown">Tidak Diketahui (Murni Impedansi)</option>
+                <option value="lightning">Hujan / Terdeteksi Petir LDS</option>
+                <option value="clear">Cuaca Cerah (Tanpa Petir)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Status Auto-Reclose (Opsional)</label>
+              <select id="ctx-reclose" class="calc-input w-full px-2.5 py-1.5 rounded-lg text-xs">
+                <option value="unknown">Tidak Diketahui</option>
+                <option value="success">Reclose Sukses (Temporer)</option>
+                <option value="trip">Trip Permanen / Lockout</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL HASIL DIAGNOSA -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hasil Diagnosa Gangguan</div>
+              <div class="flex flex-wrap items-center gap-2.5 mt-1">
+                <span id="out-fault-phase" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-400">C-N</span>
+                <span id="out-zone-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border">Zona Induktif</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Indeks Keyakinan</div>
+              <div id="out-confidence" class="text-2xl font-extrabold text-sky-400 font-mono">76%</div>
+            </div>
+          </div>
+
+          <!-- Prediksi Utama & Rekomendasi -->
+          <div class="p-3.5 rounded-xl bg-slate-900/50 border border-slate-700/50 space-y-1.5">
+            <div class="text-xs font-semibold text-slate-400">Prediksi Penyebab Utama:</div>
+            <div id="out-cause-primary" class="text-base sm:text-lg font-extrabold text-sky-300">-</div>
+            <p id="out-cause-note" class="text-xs text-slate-300 leading-relaxed"></p>
+            <div class="pt-1.5 mt-1.5 border-t border-slate-700/50 text-xs">
+              <span class="font-bold text-emerald-400">Tindak Lanjut:</span>
+              <span id="out-recommendation" class="text-slate-300"></span>
+            </div>
+          </div>
+
+          <!-- Metrik Impedansi & Ketidakseimbangan -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-700/40">
+              <div class="text-[10px] text-slate-400 font-semibold">Impedansi Gangguan Z</div>
+              <div id="out-z-complex" class="text-xs font-mono font-bold text-sky-300 mt-0.5">-</div>
+              <div id="out-z-mag" class="text-[10px] font-mono text-slate-400">-</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-700/40">
+              <div class="text-[10px] text-slate-400 font-semibold">Sudut θ &amp; Rasio</div>
+              <div class="text-xs font-mono font-bold mt-0.5">θ = <span id="out-char-angle">-</span></div>
+              <div class="text-[10px] font-mono text-slate-400">|R/X|=<span id="out-rx-ratio">-</span> · |X/R|=<span id="out-xr-ratio">-</span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-700/40">
+              <div class="text-[10px] text-slate-400 font-semibold">Arus Netral (IN = 3I0)</div>
+              <div id="out-in-mag" class="text-xs font-mono font-bold text-purple-300 mt-0.5">-</div>
+              <div class="text-[10px] font-mono text-slate-400">I0/I1 = <span id="out-i0-i1">-</span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-700/40">
+              <div class="text-[10px] text-slate-400 font-semibold">Voltage Sag &amp; Unbal</div>
+              <div id="out-v-sag" class="text-xs font-mono font-bold text-amber-300 mt-0.5">-</div>
+              <div class="text-[10px] font-mono text-slate-400">I2/I1 = <span id="out-i2-i1">-</span></div>
+            </div>
+          </div>
+
+          <!-- Top 3 Kasus Historis Terdekat -->
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kemiripan Tertinggi dari 23 Kasus Historis PLN</div>
+            <div id="nearest-matches" class="space-y-1.5"></div>
+          </div>
+          <span id="out-cause-zone" class="hidden"></span>
+        </div>
+      </div>
+
+      <!-- BARIS 2: DIAGRAM FASOR INTERAKTIF (V & I) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Fasor Tegangan -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold">Diagram Fasor Tegangan</h3>
+              <p class="text-[11px] text-slate-400">Skala ternormalisasi terhadap vektor terbesar</p>
+            </div>
+            <select id="phasor-v-mode" class="px-2.5 py-1 rounded-lg text-xs font-semibold">
+              <option value="phase">3 Fasa + Netral (VA, VB, VC, VN)</option>
+              <option value="seq">Komponen Simetris (V1, V2, V0)</option>
+              <option value="decomp">Dekomposisi Fasa Terganggu</option>
+            </select>
+          </div>
+          <div class="flex flex-col items-center">
+            <svg id="svg-phasor-v" viewBox="0 0 320 320" class="w-full max-w-[320px] h-auto"></svg>
+          </div>
+          <div id="svg-phasor-v-legend" class="grid grid-cols-2 gap-1.5 mt-3"></div>
+        </div>
+
+        <!-- Fasor Arus -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold">Diagram Fasor Arus</h3>
+              <p class="text-[11px] text-slate-400">Skala ternormalisasi terhadap vektor terbesar</p>
+            </div>
+            <select id="phasor-i-mode" class="px-2.5 py-1 rounded-lg text-xs font-semibold">
+              <option value="phase">3 Fasa + Netral (IA, IB, IC, IN)</option>
+              <option value="seq">Komponen Simetris (I1, I2, I0)</option>
+              <option value="decomp">Dekomposisi Fasa Terganggu</option>
+            </select>
+          </div>
+          <div class="flex flex-col items-center">
+            <svg id="svg-phasor-i" viewBox="0 0 320 320" class="w-full max-w-[320px] h-auto"></svg>
+          </div>
+          <div id="svg-phasor-i-legend" class="grid grid-cols-2 gap-1.5 mt-3"></div>
+        </div>
+      </div>
+
+      <!-- BARIS 3: TABEL KOMPONEN SIMETRIS LENGKAP -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-4 overflow-x-auto">
+          <h3 class="text-sm font-extrabold mb-2 text-emerald-400">Tabel Komponen Simetris Arus (Primer, A)</h3>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-slate-700/60 text-slate-400">
+                <th class="py-1.5 px-2.5 text-left">Besaran</th>
+                <th class="py-1.5 px-2.5 text-right">Mag (A)</th>
+                <th class="py-1.5 px-2.5 text-right">Sudut (°)</th>
+                <th class="py-1.5 px-2.5 text-right">Real</th>
+                <th class="py-1.5 px-2.5 text-right">Imajiner</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-sym-i"></tbody>
+          </table>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 overflow-x-auto">
+          <h3 class="text-sm font-extrabold mb-2 text-sky-400">Tabel Komponen Simetris Tegangan (Primer, V)</h3>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-slate-700/60 text-slate-400">
+                <th class="py-1.5 px-2.5 text-left">Besaran</th>
+                <th class="py-1.5 px-2.5 text-right">Mag (V)</th>
+                <th class="py-1.5 px-2.5 text-right">Sudut (°)</th>
+                <th class="py-1.5 px-2.5 text-right">Real</th>
+                <th class="py-1.5 px-2.5 text-right">Imajiner</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-sym-v"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BARIS 4: RIWAYAT ANALISA TERSIMPAN -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 overflow-x-auto no-print">
+        <h3 class="text-sm font-extrabold mb-2">Riwayat Analisa Tersimpan (Lokal Browser)</h3>
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b border-slate-700/60 text-slate-400">
+              <th class="py-2 px-3 text-left">Waktu</th>
+              <th class="py-2 px-3 text-left">Nama Kasus</th>
+              <th class="py-2 px-3 text-center">Fasa</th>
+              <th class="py-2 px-3 text-left">Impedansi Z</th>
+              <th class="py-2 px-3 text-left">Prediksi</th>
+              <th class="py-2 px-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PETA IMPEDANSI (R-X PLANE) & 23 KASUS HISTORIS -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-rx" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold">Peta Bidang Impedansi Gangguan (R–X Plane)</h2>
+            <p class="text-xs text-slate-400">Perbandingan posisi titik gangguan aktif (★ Merah) terhadap 23 kasus empiris PLN</p>
+          </div>
+          <select id="rx-axis-mode" class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <option value="abs">Kuadran I — Nilai Absolut (|R| vs |X|)</option>
+            <option value="signed">Koordinat Asli (R vs X Bertanda)</option>
+          </select>
+        </div>
+        <div class="h-[380px] sm:h-[440px]">
+          <canvas id="chart-rx-plane"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold">Bank Data 23 Kasus Historis (Ekstraksi dari Excel Rev02-10)</h3>
+            <p class="text-xs text-slate-400">Klik tombol <b>Uji</b> untuk memuat rekaman gangguan ke kalkulator &amp; diagram fasor</p>
+          </div>
+          <select id="filter-sample-cat" class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <option value="ALL">Semua Kategori (23)</option>
+            <option value="Petir">Petir (8)</option>
+            <option value="Kotoran Hewan">Kotoran Hewan (7)</option>
+            <option value="Ular / Binatang">Ular / Binatang (3)</option>
+            <option value="Crane / Alat Berat">Crane / Alat Berat (3)</option>
+            <option value="Pohon">Pohon (1)</option>
+            <option value="Layang-layang">Layang-layang (1)</option>
+          </select>
+        </div>
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b border-slate-700/60 text-slate-400">
+              <th class="py-2 px-3 text-left">Nama Kasus</th>
+              <th class="py-2 px-3 text-left">Kategori Lapangan</th>
+              <th class="py-2 px-3 text-center">Fasa</th>
+              <th class="py-2 px-3 text-right">R (Ω)</th>
+              <th class="py-2 px-3 text-right">X (Ω)</th>
+              <th class="py-2 px-3 text-right">Sudut θ</th>
+              <th class="py-2 px-3 text-right">|X/R|</th>
+              <th class="py-2 px-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-samples-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 4 SKENARIO HBS & CATATAN PERBAIKAN REV03 -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-hbs" class="hidden space-y-5">
+      <div>
+        <h2 class="text-base font-extrabold mb-1">Perhitungan Simultan 4 Skenario Hubung Singkat (HBS)</h2>
+        <p class="text-xs text-slate-400 mb-3">Kartu bertanda <b>AKTIF</b> adalah skenario yang terpilih otomatis berdasarkan deteksi fasa terganggu.</p>
+        <div id="hbs-scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 space-y-3 text-xs leading-relaxed">
+        <h3 class="text-sm font-extrabold text-sky-400">Ringkasan Pengembangan &amp; Perbaikan dari Rev02-10 ke Rev03</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+          <li><b>Perbaikan bug <code>IN</code> Imajiner &amp; <code>Vb0</code>:</b> Di Excel Rev02-10, <code>Primary!G6</code> &amp; <code>Secondary!G12</code> mengambil imajiner <code>IC</code> (bukan <code>IN</code>), dan <code>Vb0</code> merujuk ke nilai <code>0</code>. Keduanya sudah diperbaiki pada mesin dashboard dan file <code>Komponen Simetris (Rev03-Fixed).xlsx</code>.</li>
+          <li><b>Perbaikan konversi rasio sheet <code>Secondary</code>:</b> Rumus <code>IA</code> primer sebelumnya terbalik (<code>CT_sek / IA_sek * CT_prim</code>), <code>IN</code> primer hardcoded <code>*1200</code>, dan <code>VA</code> primer statis <code>80</code>. Seluruhnya kini konsisten memakai rasio CT/CVT aktif.</li>
+          <li><b>Deteksi fasa lengkap:</b> Kini mencakup <code>A-N</code>, <code>B-N</code>, <code>C-N</code>, <code>A-B-N</code>, <code>B-C-N</code>, <code>A-C-N</code>, <code>A-B</code>, <code>B-C</code>, <code>A-C</code>, <code>A-B-C-N</code>, dan <code>Normal</code> dengan pembeda arus urutan nol (<code>I0/I1</code>).</li>
+          <li><b>Klasifikasi multi-zona berbasis sudut impedansi θ &amp; nilai absolut:</b> Menggantikan perbandingan mentah <code>Real &gt; Img</code> dengan 4 zona empiris (<i>Ultra-Resistif / Crane</i>, <i>Resistif / Pohon</i>, <i>Induktif Moderat / Petir–Binatang–Layang</i>, dan <i>Sangat Induktif / Kotoran Hewan</i>) ditambah pencocokan kemiripan (<i>k-NN</i>) terhadap 23 kasus historis PLN.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL QUICK PASTE -->
+  <div id="quick-paste-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Quick Paste dari Excel / Rekaman DFR</h3>
+        <button id="btn-close-paste" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">Tempel 3 baris (Fasa A, B, C) berisi 4 kolom: <code>V_mag  V_sudut  I_mag  I_sudut</code> (pisahkan dengan Tab atau Spasi).</p>
+      <textarea id="quick-paste-area" rows="5" class="w-full p-3 rounded-xl text-xs font-mono" placeholder="84994  244  100  201&#10;89217  128  332  117&#10;42924  7    1090 302"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-apply-paste" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white transition">Terapkan &amp; Hitung</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/samples_data.js?v=20261214-1"></script>
+  <script src="js/engine.js?v=20261214-1"></script>
+  <script src="js/app.js?v=20261214-1"></script>
+</body>
+</html>

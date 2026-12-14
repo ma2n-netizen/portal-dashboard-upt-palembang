@@ -1046,13 +1046,13 @@
                 </div>
                 <h1 class="hero-title">Portal Terpadu Dashboard Evaluasi &amp; Keandalan Transmisi</h1>
                 <p class="hero-desc">
-                  Satu pintu akses pemantauan kinerja 2026, fault locator &amp; peta transmisi, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
+                  Satu pintu akses pemantauan kinerja 2026, fault locator &amp; peta transmisi, analisa gangguan komponen simetris, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
                   monitoring tegakan (ROW), evaluasi anomali thermovisi, trend &amp; AHI MTU, serta monitoring penyaluran 2026 di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
                 </p>
               </div>
               <div class="hero-stats">
                 <div class="stat-box">
-                  <div class="stat-value" id="statModuleCount">8</div>
+                  <div class="stat-value" id="statModuleCount">9</div>
                   <div class="stat-label">Modul Dashboard</div>
                 </div>
                 <div class="stat-box">
@@ -1128,6 +1128,23 @@
           'Input nilai KM Fault Locator (arah GI awal / akhir) + radius toleransi',
           'Estimasi otomatis span & tower terdekat lengkap dengan link Google Maps',
           'Peta interaktif 40 koridor (70/150/275 kV) & pencarian cepat 3.202 tower'
+        ]
+      },
+      {
+        id: 'komponen-simetris',
+        title: 'Analisa Gangguan Komponen Simetris',
+        shortTitle: 'Komponen Simetris',
+        tag: 'Analisa Gangguan',
+        badge: 'KS',
+        subtitle: 'Kalkulator komponen simetris (I0/I1/I2 & V0/V1/V2), diagram fasor interaktif, peta impedansi R–X & prediksi penyebab gangguan transmisi',
+        url: './komponen-simetris/index.html?v=20261214-1',
+        accentGradient: 'linear-gradient(135deg, #0284c7 0%, #6366f1 100%)',
+        iconSvg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="12" x2="12" y2="3"></line><line x1="12" y1="12" x2="19.8" y2="16.5"></line><line x1="12" y1="12" x2="4.2" y2="16.5"></line></svg>`,
+        navIconSvg: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="12" x2="12" y2="3"></line><line x1="12" y1="12" x2="19.8" y2="16.5"></line><line x1="12" y1="12" x2="4.2" y2="16.5"></line></svg>`,
+        features: [
+          'Input mode Primer & Sekunder (CT/CVT) + Quick Paste langsung dari DFR/Excel',
+          'Diagram fasor interaktif 3 fasa, komponen simetris (0-1-2) & dekomposisi fasa',
+          'Peta bidang impedansi R–X & pencocokan kemiripan terhadap 23 kasus historis PLN'
         ]
       },
       {
