@@ -10,6 +10,8 @@ window.DfrOcr = (function () {
   let cropRect = { x: 0.62, y: 0.03, w: 0.17, h: 0.70 };
   let isDragging = false;
   let dragStart = null;
+  let lastWords = [];
+  let lastRawText = '';
 
   function $(id) { return document.getElementById(id); }
 
@@ -95,6 +97,15 @@ window.DfrOcr = (function () {
 
     $('btn-run-ocr').addEventListener('click', runOcr);
     $('btn-apply-ocr').addEventListener('click', applyParsedToCalculator);
+    const chkTh = $('ocr-rms-thousands');
+    if (chkTh) {
+      chkTh.addEventListener('change', () => {
+        if (lastWords.length || lastRawText) {
+          const parsed = parseByColumns(lastWords, lastRawText, chkTh.checked);
+          fillReviewInputs(parsed);
+        }
+      });
+    }
   }
 
   function loadImageFile(file) {
@@ -215,10 +226,13 @@ window.DfrOcr = (function () {
 
       const rawText = (result && result.data && result.data.text) ? result.data.text : '';
       const words = (result && result.data && result.data.words) ? result.data.words : [];
+      lastWords = words;
+      lastRawText = rawText;
       $('ocr-raw-text').value = rawText;
 
+      const rmsAsThousands = $('ocr-rms-thousands') ? $('ocr-rms-thousands').checked : true;
       // Utamakan parser berbasis posisi kolom header (Title, RMS, Phase); fallback ke teks baris
-      const parsed = parseByColumns(words, rawText);
+      const parsed = parseByColumns(words, rawText, rmsAsThousands);
       fillReviewInputs(parsed);
 
       const foundCount = ['va', 'vb', 'vc', 'ia', 'ib', 'ic'].filter(k => parsed[k] && parsed[k][0] !== null).length;
@@ -249,7 +263,8 @@ window.DfrOcr = (function () {
     return null;
   }
 
-  function parseNumericToken(tok) {
+  // Parsing angka untuk SUDUT (Phase): koma/titik SELALU desimal (bukan ribuan)
+  function parsePhaseToken(tok) {
     if (!tok) return null;
     const clean = tok.replace(/[°*ºo'’`|\[\]]/g, '').replace(',', '.').trim();
     if (!/^-?\d+(?:\.\d+)?$/.test(clean)) return null;
@@ -257,11 +272,34 @@ window.DfrOcr = (function () {
     return isNaN(n) ? null : n;
   }
 
+  // Parsing angka untuk TEGANGAN & ARUS (RMS):
+  // Jika rmsAsThousands = true, koma (atau titik dengan 3 digit di belakangnya) adalah pemisah ribuan (×1000)
+  // Contoh: "56,189" -> 56189, "7,315" -> 7315, "0,261" -> 261, "1,270" -> 1270
+  function parseRmsToken(tok, rmsAsThousands = true) {
+    if (!tok) return null;
+    const clean = tok.replace(/[°*ºo'’`|\[\]]/g, '').trim();
+    if (!/^-?\d+(?:[.,]\d+)?$/.test(clean)) return null;
+    if (rmsAsThousands) {
+      // Koma selalu pemisah ribuan; titik dengan tepat 3 digit di belakangnya juga diperlakukan sebagai ribuan
+      if (clean.includes(',')) {
+        const noSep = clean.replace(/,/g, '');
+        const n = parseFloat(noSep);
+        return isNaN(n) ? null : Math.abs(n);
+      }
+      if (/^-?\d+\.\d{3}$/.test(clean)) {
+        const n = parseFloat(clean.replace(/\./g, ''));
+        return isNaN(n) ? null : Math.abs(n);
+      }
+    }
+    const n = parseFloat(clean.replace(',', '.'));
+    return isNaN(n) ? null : Math.abs(n);
+  }
+
   /**
    * Parser Berbasis Posisi Kolom Header (Title, RMS, Phase) dari bounding box Tesseract.
    * Secara otomatis mengabaikan kolom InstPeak, InstVal, RefVal, dan MaxP!
    */
-  function parseByColumns(words, rawText) {
+  function parseByColumns(words, rawText, rmsAsThousands = true) {
     const out = {
       va: [null, null], vb: [null, null], vc: [null, null],
       ia: [null, null], ib: [null, null], ic: [null, null],
@@ -330,12 +368,16 @@ window.DfrOcr = (function () {
           let bestPh = null, bestPhDist = colTol;
 
           for (const w of r.words) {
-            const val = parseNumericToken(w.text);
-            if (val === null) continue;
             const dRms = Math.abs(w.xc - xRMS);
             const dPh = Math.abs(w.xc - xPhase);
-            if (dRms < bestRmsDist) { bestRmsDist = dRms; bestRms = Math.abs(val); }
-            if (dPh < bestPhDist) { bestPhDist = dPh; bestPh = val; }
+            if (dRms < bestRmsDist) {
+              const valRms = parseRmsToken(w.text, rmsAsThousands);
+              if (valRms !== null) { bestRmsDist = dRms; bestRms = valRms; }
+            }
+            if (dPh < bestPhDist) {
+              const valPh = parsePhaseToken(w.text);
+              if (valPh !== null) { bestPhDist = dPh; bestPh = valPh; }
+            }
           }
 
           if (bestRms !== null) {
@@ -346,7 +388,7 @@ window.DfrOcr = (function () {
     }
 
     // 3. Lengkapi kanal yang belum ketemu menggunakan parser teks baris
-    const textFallback = parseDfrText(rawText);
+    const textFallback = parseDfrText(rawText, rmsAsThousands);
     ['va', 'vb', 'vc', 'ia', 'ib', 'ic'].forEach(k => {
       if (out[k][0] === null && textFallback[k][0] !== null) {
         out[k] = textFallback[k];
@@ -357,6 +399,8 @@ window.DfrOcr = (function () {
     const vMags = [out.va[0], out.vb[0], out.vc[0]].filter(v => v !== null && v > 0);
     if (vMags.length && Math.max(...vMags) < 500) {
       out.detectedMode = 'secondary';
+    } else if (vMags.length && Math.max(...vMags) >= 1000) {
+      out.detectedMode = 'primary';
     } else if (/secondary/i.test(rawText)) {
       out.detectedMode = 'secondary';
     }
@@ -367,7 +411,7 @@ window.DfrOcr = (function () {
   /**
    * Parser Teks Baris (Fallback jika header RMS/Phase tidak ikut terpotong di foto)
    */
-  function parseDfrText(text) {
+  function parseDfrText(text, rmsAsThousands = true) {
     const out = {
       va: [null, null], vb: [null, null], vc: [null, null],
       ia: [null, null], ib: [null, null], ic: [null, null],
@@ -389,28 +433,29 @@ window.DfrOcr = (function () {
       const tokens = rest.match(numTokenRe) || [];
       if (!tokens.length) continue;
 
-      const rms = parseNumericToken(tokens[0]);
+      const rms = parseRmsToken(tokens[0], rmsAsThousands);
       let phase = null;
 
       // Prioritas 1: token yang memiliki tanda derajat (° * º ' `)
       const degTok = tokens.slice(1).find(t => /[°*º'’`]/.test(t));
       if (degTok) {
-        phase = parseNumericToken(degTok);
+        phase = parsePhaseToken(degTok);
       } else if (tokens.length >= 3) {
         // Format DFR: [0]=RMS, [1]=InstPeak (skip), [2]=Phase
-        phase = parseNumericToken(tokens[2]);
+        phase = parsePhaseToken(tokens[2]);
       } else if (tokens.length === 2) {
         // Format 2 kolom: [0]=RMS, [1]=Phase
-        phase = parseNumericToken(tokens[1]);
+        phase = parsePhaseToken(tokens[1]);
       }
 
       if (rms !== null) {
-        out[matchedKey] = [Math.abs(rms), phase !== null ? phase : 0];
+        out[matchedKey] = [rms, phase !== null ? phase : 0];
       }
     }
 
     const vMags = [out.va[0], out.vb[0], out.vc[0]].filter(v => v !== null && v > 0);
     if (vMags.length && Math.max(...vMags) < 500) out.detectedMode = 'secondary';
+    else if (vMags.length && Math.max(...vMags) >= 1000) out.detectedMode = 'primary';
     else if (/secondary/i.test(text)) out.detectedMode = 'secondary';
 
     return out;
