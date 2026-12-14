@@ -161,8 +161,7 @@ window.DfrOcr = (function () {
   }
 
   /**
-   * Preprocessing canvas: crop + upscale + color-aware grayscale
-   * (Membuat label warna magenta ua/ub/uc & biru ia/ib/ic menjadi hitam tegas)
+   * Preprocessing canvas lembut & tajam (4x upscale) agar stroke tipis angka 6, 7, 8 tidak putus
    */
   function buildPreprocessedCanvas() {
     const sx = Math.round(cropRect.x * loadedImg.width);
@@ -170,7 +169,8 @@ window.DfrOcr = (function () {
     const sw = Math.max(20, Math.round(cropRect.w * loadedImg.width));
     const sh = Math.max(20, Math.round(cropRect.h * loadedImg.height));
 
-    const scale = Math.min(4, Math.max(2, Math.round(1500 / Math.max(sh, 1))));
+    // Upscale 3x-4x agar tinggi huruf font DFR ~36-48 px (zona optimal Tesseract LSTM)
+    const scale = Math.min(4, Math.max(3, Math.round(1800 / Math.max(sh, 1))));
     const out = document.createElement('canvas');
     out.width = sw * scale;
     out.height = sh * scale;
@@ -185,13 +185,38 @@ window.DfrOcr = (function () {
       const r = d[i], g = d[i + 1], b = d[i + 2];
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       const minCh = Math.min(r, g, b);
-      let v = 0.50 * lum + 0.50 * minCh;
-      v = (v - 120) * 2.0 + 128;
+      // Gabungan lembut agar teks magenta/biru tetap terbaca tanpa memotong anti-aliasing tipis
+      let v = 0.65 * lum + 0.35 * minCh;
+      // Kontras moderat (1.35x, bukan 2.0x) agar digit '6' dan '7' tidak patah
+      v = (v - 135) * 1.35 + 135;
+      if (v > 225) v = 255; // bersihkan latar abu-abu muda jadi putih bersih
       v = v < 0 ? 0 : (v > 255 ? 255 : v);
       d[i] = d[i + 1] = d[i + 2] = v;
     }
     ctx.putImageData(imgData, 0, 0);
     return out;
+  }
+
+  /**
+   * Potong 1 sel angka dari preCanvas dengan margin putih bersih untuk Pass-2 OCR (PSM 7)
+   */
+  function cropCellCanvas(preCanvas, bbox) {
+    const padX = 18, padY = 12, border = 18;
+    const x0 = Math.max(0, Math.floor(bbox.x0 - padX));
+    const y0 = Math.max(0, Math.floor(bbox.y0 - padY));
+    const x1 = Math.min(preCanvas.width, Math.ceil(bbox.x1 + padX));
+    const y1 = Math.min(preCanvas.height, Math.ceil(bbox.y1 + padY));
+    const w = Math.max(10, x1 - x0);
+    const h = Math.max(10, y1 - y0);
+
+    const cell = document.createElement('canvas');
+    cell.width = w + border * 2;
+    cell.height = h + border * 2;
+    const ctx = cell.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cell.width, cell.height);
+    ctx.drawImage(preCanvas, x0, y0, w, h, border, border, w, h);
+    return cell;
   }
 
   async function runOcr() {
@@ -207,22 +232,21 @@ window.DfrOcr = (function () {
     const btn = $('btn-run-ocr');
     btn.disabled = true;
     btn.textContent = '⏳ Membaca RMS & Phase...';
-    $('ocr-status').textContent = 'Memproses gambar (fokus kolom Title, RMS & Phase)...';
+    $('ocr-status').textContent = 'Tahap 1/2: Mendeteksi struktur kolom Title, RMS & Phase...';
 
     try {
       const preCanvas = buildPreprocessedCanvas();
       const worker = await Tesseract.createWorker('eng', 1, {
         logger: m => {
           if (m.status === 'recognizing text') {
-            $('ocr-status').textContent = `Membaca kolom RMS & Phase: ${Math.round((m.progress || 0) * 100)}%`;
+            $('ocr-status').textContent = `Tahap 1/2: Membaca tabel DFR (${Math.round((m.progress || 0) * 100)}%)...`;
           }
         }
       });
       await worker.setParameters({
-        tessedit_pageseg_mode: '6' // Uniform block of text (terbaik untuk tabel)
+        tessedit_pageseg_mode: '6'
       });
       const result = await worker.recognize(preCanvas);
-      await worker.terminate();
 
       const rawText = (result && result.data && result.data.text) ? result.data.text : '';
       const words = (result && result.data && result.data.words) ? result.data.words : [];
@@ -231,15 +255,54 @@ window.DfrOcr = (function () {
       $('ocr-raw-text').value = rawText;
 
       const rmsAsThousands = $('ocr-rms-thousands') ? $('ocr-rms-thousands').checked : true;
-      // Utamakan parser berbasis posisi kolom header (Title, RMS, Phase); fallback ke teks baris
       const parsed = parseByColumns(words, rawText, rmsAsThousands);
+
+      // Tahap 2/2: Re-read khusus sel angka RMS & Phase dengan PSM 7 + Whitelist Digit
+      if (parsed.cellBoxes && Object.keys(parsed.cellBoxes).length > 0) {
+        $('ocr-status').textContent = 'Tahap 2/2: Memverifikasi presisi digit RMS & Phase per sel...';
+        await worker.setParameters({
+          tessedit_pageseg_mode: '7',
+          tessedit_char_whitelist: '0123456789.,-°*'
+        });
+        for (const [k, boxes] of Object.entries(parsed.cellBoxes)) {
+          if (boxes.rmsBox) {
+            const cRms = cropCellCanvas(preCanvas, boxes.rmsBox);
+            const r2 = await worker.recognize(cRms);
+            const txt2 = (r2 && r2.data && r2.data.text) ? r2.data.text.trim() : '';
+            const v2 = parseRmsToken(txt2, rmsAsThousands);
+            if (v2 !== null) parsed[k][0] = v2;
+          }
+          if (boxes.phBox) {
+            const cPh = cropCellCanvas(preCanvas, boxes.phBox);
+            const r2 = await worker.recognize(cPh);
+            const txt2 = (r2 && r2.data && r2.data.text) ? r2.data.text.trim() : '';
+            const p2 = parsePhaseToken(txt2);
+            if (p2 !== null) parsed[k][1] = p2;
+          }
+        }
+      }
+      await worker.terminate();
+
+      // Re-evaluasi mode primer/sekunder setelah Pass 2
+      const vMags = [parsed.va[0], parsed.vb[0], parsed.vc[0]].filter(v => v !== null && v > 0);
+      if (vMags.length && Math.max(...vMags) < 500) parsed.detectedMode = 'secondary';
+      else if (vMags.length && Math.max(...vMags) >= 1000) parsed.detectedMode = 'primary';
+
       fillReviewInputs(parsed);
 
       const foundCount = ['va', 'vb', 'vc', 'ia', 'ib', 'ic'].filter(k => parsed[k] && parsed[k][0] !== null).length;
-      const colInfo = parsed.usedColumnAnchor ? ' (terkunci ke posisi kolom header RMS & Phase)' : '';
+      const colInfo = parsed.usedColumnAnchor ? ' (Pass-2 Cell Digit OCR aktif)' : '';
+      let warn = '';
+      if (vMags.length === 3) {
+        const vmax = Math.max(...vMags);
+        const lowPhases = ['va', 'vb', 'vc'].filter(k => parsed[k][0] > 0 && parsed[k][0] < vmax * 0.25);
+        if (lowPhases.length >= 2) {
+          warn = ` ⚠️ Periksa ${lowPhases.join(', ').toUpperCase()}: ada indikasi digit terlewat dibanding fasa lain.`;
+        }
+      }
       $('ocr-result-box').classList.remove('hidden');
       $('ocr-status').textContent = foundCount >= 4
-        ? `Berhasil mengekstrak ${foundCount}/6 kanal${colInfo} — ${parsed.detectedMode === 'secondary' ? 'Mode Sekunder' : 'Mode Primer'}. Cek angka lalu klik "Terapkan ke Kalkulator".`
+        ? `Berhasil mengekstrak ${foundCount}/6 kanal${colInfo} — ${parsed.detectedMode === 'secondary' ? 'Mode Sekunder' : 'Mode Primer'}.${warn} Cek angka lalu klik "Terapkan ke Kalkulator".`
         : `Terdeteksi ${foundCount}/6 kanal${colInfo}. Seret kotak biru tepat mencakup kolom Title s/d Phase lalu klik "Baca Angka (OCR)" lagi, atau lengkapi langsung di bawah.`;
     } catch (err) {
       console.error(err);
@@ -304,7 +367,8 @@ window.DfrOcr = (function () {
       va: [null, null], vb: [null, null], vc: [null, null],
       ia: [null, null], ib: [null, null], ic: [null, null],
       detectedMode: 'primary',
-      usedColumnAnchor: false
+      usedColumnAnchor: false,
+      cellBoxes: {}
     };
 
     if (words && words.length > 0) {
@@ -316,8 +380,7 @@ window.DfrOcr = (function () {
           xc: (w.bbox.x0 + w.bbox.x1) / 2,
           yc: (w.bbox.y0 + w.bbox.y1) / 2,
           h: Math.max(8, w.bbox.y1 - w.bbox.y0),
-          x0: w.bbox.x0,
-          x1: w.bbox.x1
+          bbox: w.bbox
         }))
         .sort((a, b) => a.yc - b.yc);
 
@@ -363,25 +426,26 @@ window.DfrOcr = (function () {
           }
           if (!key || out[key][0] !== null) continue;
 
-          // Ambil angka terdekat dengan xRMS dan terdekat dengan xPhase
-          let bestRms = null, bestRmsDist = colTol;
-          let bestPh = null, bestPhDist = colTol;
+          // Ambil angka terdekat dengan xRMS dan terdekat dengan xPhase (beserta bbox untuk Pass-2)
+          let bestRms = null, bestRmsDist = colTol, bestRmsBox = null;
+          let bestPh = null, bestPhDist = colTol, bestPhBox = null;
 
           for (const w of r.words) {
             const dRms = Math.abs(w.xc - xRMS);
             const dPh = Math.abs(w.xc - xPhase);
             if (dRms < bestRmsDist) {
               const valRms = parseRmsToken(w.text, rmsAsThousands);
-              if (valRms !== null) { bestRmsDist = dRms; bestRms = valRms; }
+              if (valRms !== null) { bestRmsDist = dRms; bestRms = valRms; bestRmsBox = w.bbox; }
             }
             if (dPh < bestPhDist) {
               const valPh = parsePhaseToken(w.text);
-              if (valPh !== null) { bestPhDist = dPh; bestPh = valPh; }
+              if (valPh !== null) { bestPhDist = dPh; bestPh = valPh; bestPhBox = w.bbox; }
             }
           }
 
           if (bestRms !== null) {
             out[key] = [bestRms, bestPh !== null ? bestPh : 0];
+            out.cellBoxes[key] = { rmsBox: bestRmsBox, phBox: bestPhBox };
           }
         }
       }

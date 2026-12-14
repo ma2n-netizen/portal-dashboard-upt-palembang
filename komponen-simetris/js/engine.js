@@ -261,12 +261,22 @@ window.SymEngine = (function () {
       confidence = 89;
       recommendation = 'Periksa aktivitas alat berat/crane, ROW konstruksi, atau benda asing menyentuh konduktor pada lokasi fault locator.';
     } else if (rx > 1.0 || charAngle < 45.0) {
-      zone = 'Zona Resistif (R > X)';
-      primaryCause = 'Pohon / Tahanan Busur Tinggi';
-      secondaryNote = `Resistansi lebih besar daripada reaktansi (|R/X| = ${rx.toFixed(2)}, θ = ${charAngle.toFixed(1)}°). Khas gangguan sentuhan vegetasi/pohon atau busur tahanan tinggi.`;
-      badgeColor = 'orange';
-      confidence = 82;
-      recommendation = 'Lakukan inspeksi ROW / pemangkasan pohon di sekitar titik fault locator; cek potensi tumbangan atau jarak bebas kritis.';
+      // Bedakan Resistif Impedansi Rendah (Binatang / Busur Singkat, |Z| < 100 Ω) vs Tinggi (Pohon, |Z| >= 100 Ω)
+      if (mag < 100 && ctx.reclose !== 'trip') {
+        zone = 'Zona Resistif Rendah (|Z| < 100 Ω, R > X)';
+        primaryCause = 'Binatang (Ular / Kera / Burung) — Busur Resistif Rendah';
+        secondaryNote = `Impedansi bersifat resistif (|R/X| = ${rx.toFixed(2)}, θ = ${charAngle.toFixed(1)}°) namun nilainya rendah (|Z| = ${mag.toFixed(1)} Ω). Pola ini konsisten dengan gangguan binatang (seperti Ular #2 & Betung 2 AR Sukses) yang memicu busur tahanan rendah di isolator/cross-arm.`;
+        badgeColor = 'rose';
+        confidence = ctx.reclose === 'success' ? 88 : 80;
+        recommendation = 'Inspeksi visual tower/cross-arm & isolator (jejak binatang/ular/kera/burung) di sekitar titik fault locator serta cek kelengkapan perangkat anti binatang.';
+      } else {
+        zone = 'Zona Resistif Tinggi (|Z| ≥ 100 Ω, R > X)';
+        primaryCause = 'Pohon / Tahanan Busur Tinggi';
+        secondaryNote = `Resistansi lebih besar daripada reaktansi (|R/X| = ${rx.toFixed(2)}, θ = ${charAngle.toFixed(1)}°) dengan impedansi tinggi (|Z| = ${mag.toFixed(1)} Ω). Khas gangguan sentuhan vegetasi/pohon atau busur tahanan tinggi.`;
+        badgeColor = 'orange';
+        confidence = 84;
+        recommendation = 'Lakukan inspeksi ROW / pemangkasan pohon di sekitar titik fault locator; cek potensi tumbangan atau jarak bebas kritis.';
+      }
     } else if (xr >= 2.6 || charAngle >= 69.0) {
       zone = 'Zona Sangat Induktif (Low-Z Flashover)';
       primaryCause = 'Kotoran Hewan / Flashover Isolator Murni';
