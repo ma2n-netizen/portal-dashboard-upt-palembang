@@ -1047,12 +1047,12 @@
                 <h1 class="hero-title">Portal Terpadu Dashboard Evaluasi &amp; Keandalan Transmisi</h1>
                 <p class="hero-desc">
                   Satu pintu akses pemantauan kinerja 2026, fault locator &amp; peta transmisi, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
-                  evaluasi anomali thermovisi, trend &amp; AHI MTU, serta monitoring penyaluran 2026 di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
+                  monitoring tegakan (ROW), evaluasi anomali thermovisi, trend &amp; AHI MTU, serta monitoring penyaluran 2026 di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
                 </p>
               </div>
               <div class="hero-stats">
                 <div class="stat-box">
-                  <div class="stat-value" id="statModuleCount">7</div>
+                  <div class="stat-value" id="statModuleCount">8</div>
                   <div class="stat-label">Modul Dashboard</div>
                 </div>
                 <div class="stat-box">
@@ -1162,6 +1162,23 @@
           'Identifikasi titik rawan gangguan binatang per segmen & ULTG',
           'Monitoring progres pemasangan peralatan anti binatang',
           'Peta sebaran dan prioritas mitigasi risiko lapangan'
+        ]
+      },
+      {
+        id: 'tegakan',
+        title: 'Monitoring Tegakan (ROW)',
+        shortTitle: 'Tegakan ROW',
+        tag: 'Tegakan & ROW',
+        badge: 'ROW',
+        subtitle: 'Pemantauan harian pohon Kritis, Bahaya I/II & Normal, tren 2026, validasi ID pohon, dan detail 3.137 span transmisi',
+        url: 'https://ma2n-netizen.github.io/dashboard-tegakan/',
+        accentGradient: 'linear-gradient(135deg, #15803d 0%, #10b981 100%)',
+        iconSvg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L5 12h4l-3 6h12l-3-6h4L12 2z"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>`,
+        navIconSvg: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L5 12h4l-3 6h12l-3-6h4L12 2z"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>`,
+        features: [
+          'Pareto segmen prioritas Kritis/Bahaya I, deviasi harian & matriks Common Enemy',
+          'Tren pergerakan harian & bulanan 2026 serta audit validasi/duplikat ID pohon',
+          'Detail 3.137 span (filter anomali di dalam ROW), live sync Google Sheets & Copy WA'
         ]
       },
       {
