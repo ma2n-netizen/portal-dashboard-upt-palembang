@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/towers_data.js?v=20261215-1"></script>
+  <script src="data/towers_data.js?v=20261215-2"></script>
   <style>
     :root {
       --pln-navy: #002b54;
@@ -1136,6 +1136,168 @@
       gap: 3px;
     }
 
+    /* Callout Card Berpanah di Atas Titik Tower (DR / TWS / DE / LDS / SUSPECT) */
+    .fl-callout-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .fl-callout {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 9px;
+      padding: 4px 8px 5px;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.24);
+      text-align: left;
+      white-space: nowrap;
+      position: relative;
+      line-height: 1.2;
+    }
+
+    .fl-callout::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid #ffffff;
+      filter: drop-shadow(0 2px 1px rgba(15, 23, 42, 0.12));
+    }
+
+    .fl-callout-gi {
+      font-size: 9px;
+      font-weight: 800;
+      color: #334155;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+
+    .fl-callout-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fl-callout-tag {
+      font-size: 8.8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .fl-callout-tnum {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .fl-callout-lds {
+      background: linear-gradient(180deg, #facc15 0%, #f59e0b 100%);
+      border-color: #d97706;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    .fl-callout-lds::after {
+      border-top-color: #f59e0b;
+    }
+
+    .fl-callout-suspect {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: #991b1b;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .fl-callout-suspect::after {
+      border-top-color: #dc2626;
+    }
+
+    .fl-callout-suspect .fl-callout-gi,
+    .fl-callout-suspect .fl-callout-tnum {
+      color: #ffffff;
+    }
+
+    /* Red Halo Ring on Matched Fault Tower */
+    .fl-halo-dot {
+      position: relative;
+      width: 22px;
+      height: 22px;
+    }
+
+    .fl-halo-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.28);
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .fl-halo-core {
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.7);
+    }
+
+    /* Animal Hazard & Tower Number Markers on Map */
+    .animal-icon-marker {
+      font-size: 16px;
+      line-height: 1;
+      white-space: nowrap;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .tower-num-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #334155;
+      text-shadow: 0 0 3px #ffffff, 0 0 4px #ffffff, 0 0 5px #ffffff;
+      white-space: nowrap;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .icon-toggle-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-toggle-btn.active {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
     .src-summary-list {
       display: flex;
       flex-direction: column;
@@ -1497,6 +1659,9 @@
             <button type="button" class="theme-chip" data-mode="animal" onclick="setMapTheme('animal', this)">Anti Binatang</button>
             <button type="button" class="theme-chip" data-mode="elevation" onclick="setMapTheme('elevation', this)">Geografis</button>
           </div>
+          <button type="button" class="icon-toggle-btn active" id="btnToggleAnimalIcons" onclick="toggleAnimalIcons()" title="Tampilkan ikon kerawanan binatang (Monyet/Ular/Burung) di peta">
+            🐒🐍🦅 Ikon Binatang
+          </button>
         </div>
         <div class="inline-legend" id="mapLegend"></div>
       </div>
@@ -1538,11 +1703,13 @@
     let linesLayer;
     let thematicTowersLayer;
     let selectedSegTowersLayer;
+    let animalIconsLayer;
     let faultOverlayLayer;
 
     let activeVoltages = new Set([275, 150, 70]);
     let activeMapRegion = 'ALL';
     let activeMapTheme = 'voltage'; // 'voltage' | 'grounding' | 'lightning' | 'animal' | 'elevation'
+    let showAnimalIcons = true;
     let activeFocusedSegId = null;
     let faultDirection = 'start'; // 'start' or 'end'
     let faultTolerance = 0.5;
@@ -1603,7 +1770,98 @@
       linesLayer = L.layerGroup().addTo(map);
       thematicTowersLayer = L.layerGroup().addTo(map);
       selectedSegTowersLayer = L.layerGroup().addTo(map);
+      animalIconsLayer = L.layerGroup().addTo(map);
       faultOverlayLayer = L.layerGroup().addTo(map);
+
+      map.on('zoomend moveend', () => renderAnimalIconsLayer());
+    }
+
+    function shortTowerLabel(code) {
+      const m = String(code || '').match(/#\s*0*(\d+)([A-Za-z]*)/);
+      if (m) {
+        const num = m[1].padStart(3, '0');
+        return `T.${num}${m[2]}`;
+      }
+      return code;
+    }
+
+    function getAnimalEmojis(meta) {
+      const m = meta || {};
+      if (!m.abr && !m.abb) return '';
+      const k = (m.abb || '').toUpperCase();
+      let icons = '';
+      if (k.includes('BURUNG')) icons += '🦅';
+      if (k.includes('ULAR')) icons += '🐍';
+      if (k.includes('KERA') || k.includes('MONYET')) icons += '🐒';
+      if (!icons && m.abr) icons = '⚠️';
+      return icons;
+    }
+
+    function toggleAnimalIcons() {
+      showAnimalIcons = !showAnimalIcons;
+      document.getElementById('btnToggleAnimalIcons').classList.toggle('active', showAnimalIcons);
+      renderAnimalIconsLayer();
+    }
+
+    function renderAnimalIconsLayer() {
+      if (!animalIconsLayer || !map) return;
+      animalIconsLayer.clearLayers();
+      if (!showAnimalIcons) return;
+
+      const zoom = map.getZoom();
+      const bounds = map.getBounds().pad(0.15);
+
+      // Show icons on focused segment (zoom >= 10) OR all visible segments in viewport (zoom >= 12)
+      const segsToDraw = [];
+      if (activeFocusedSegId && zoom >= 10) {
+        const s = DATA.segments.find(x => x.id === activeFocusedSegId);
+        if (s) segsToDraw.push(s);
+      } else if (zoom >= 12) {
+        DATA.segments.forEach(s => {
+          if (!activeVoltages.has(s.kv)) return;
+          if (activeMapRegion !== 'ALL' && s.region !== activeMapRegion) return;
+          segsToDraw.push(s);
+        });
+      }
+
+      let renderedIcons = 0;
+      const MAX_ICONS = 260;
+
+      for (const seg of segsToDraw) {
+        for (const t of seg.towers) {
+          if (renderedIcons >= MAX_ICONS) break;
+          const lat = t[2], lng = t[3];
+          if (!bounds.contains([lat, lng])) continue;
+
+          const m = t[5] || {};
+          const emojis = getAnimalEmojis(m);
+
+          // Show T.xxx label above tower when zoomed in close (zoom >= 13)
+          if (zoom >= 13 && activeFocusedSegId === seg.id) {
+            const lblIcon = L.divIcon({
+              className: '',
+              html: `<div class="tower-num-lbl">${shortTowerLabel(t[0])}</div>`,
+              iconSize: [44, 14],
+              iconAnchor: [22, 18]
+            });
+            L.marker([lat, lng], { icon: lblIcon, interactive: false }).addTo(animalIconsLayer);
+          }
+
+          // Show animal hazard icons (🦅 🐍 🐒) right next to tower dot
+          if (emojis) {
+            const aIcon = L.divIcon({
+              className: '',
+              html: `<div class="animal-icon-marker" title="Rawan ${m.abb || 'Binatang'} (${t[0]})">${emojis}</div>`,
+              iconSize: [38, 18],
+              iconAnchor: [-6, 4]
+            });
+            const mk = L.marker([lat, lng], { icon: aIcon, zIndexOffset: 650 }).addTo(animalIconsLayer);
+            mk.bindTooltip(`${t[0]} • Rawan: ${m.abb || 'Binatang'} (${m.abe || ''})`, { direction: 'top' });
+            mk.on('click', () => openTowerResume(seg, t));
+            renderedIcons++;
+          }
+        }
+      }
     }
 
     /* ============ COLORING & RICH POPUP HELPERS ============ */
@@ -2035,6 +2293,7 @@
       if (doFit && bounds.length > 0) {
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
       }
+      renderAnimalIconsLayer();
     }
 
     function focusSegment(segId) {
@@ -2396,113 +2655,162 @@
       const faultInfoForDrawer = `${primaryLabel} • Span ${tA[0]}–${tB[0]}`;
       lastNearestInfo = { seg, raw: nearest.raw, faultInfoText: faultInfoForDrawer };
 
-      // 7. Render Everything on Map
+      // 7. Render Everything on Map (Gaya Callout Card Berpanah di Atas Titik Tower seperti referensi)
+      activeFocusedSegId = seg.id;
       faultOverlayLayer.clearLayers();
       selectedSegTowersLayer.clearLayers();
 
       const segLatLngs = towers.map(t => [t[2], t[3]]);
-      L.polyline(segLatLngs, { color: '#facc15', weight: 6, opacity: 0.65 }).addTo(faultOverlayLayer);
-      L.polyline(segLatLngs, { color: KV_COLORS[seg.kv] || '#0284c7', weight: 3.2, opacity: 1 }).addTo(faultOverlayLayer);
+      L.polyline(segLatLngs, { color: '#94a3b8', weight: 3, opacity: 0.65 }).addTo(faultOverlayLayer);
 
-      // Highlight primary span in red
-      L.polyline([[tA[2], tA[3]], [tB[2], tB[3]]], { color: '#ed1c24', weight: 6, opacity: 0.92 }).addTo(faultOverlayLayer);
+      // Draw ALL towers along the corridor as crisp dots (blue if lightning protection installed, slate gray otherwise)
+      towers.forEach(t => {
+        const m = t[5] || {};
+        const dotCol = (activeMapTheme === 'voltage')
+          ? ((m.lp && m.lp.length > 0) ? '#2563eb' : '#475569')
+          : getTowerColor(seg, t);
+        const dot = L.circleMarker([t[2], t[3]], {
+          renderer: canvasRenderer,
+          radius: 5,
+          color: '#ffffff',
+          weight: 1.4,
+          fillColor: dotCol,
+          fillOpacity: 0.95
+        }).addTo(selectedSegTowersLayer);
+        dot.bindTooltip(`${shortTowerLabel(t[0])} • KM ${t[4].toFixed(2)}`, { direction: 'top', offset: [0, -5] });
+        dot.on('click', () => openTowerResume(seg, t));
+      });
+
+      // Highlight primary span in subtle red
+      L.polyline([[tA[2], tA[3]], [tB[2], tB[3]]], { color: '#ef4444', weight: 4.5, opacity: 0.85 }).addTo(faultOverlayLayer);
 
       // Tolerance radius circle
       L.circle([estLat, estLng], {
         radius: faultTolerance * 1000,
-        color: '#ed1c24',
-        weight: 1.6,
-        dashArray: '6, 6',
+        color: '#ef4444',
+        weight: 1.4,
+        dashArray: '5, 5',
         fillColor: '#ef4444',
-        fillOpacity: 0.10
+        fillOpacity: 0.07
       }).addTo(faultOverlayLayer);
 
       const fitPoints = [[estLat, estLng]];
 
-      // Nearby tower pins
-      nearby.forEach((tw, idx) => {
-        const icon = L.divIcon({
+      // Parse clean GI names for Callout Cards (e.g. "KYUNG", "GMWNG")
+      const giAwalShort = ep.awal.replace(/\s*\(.*?\)\s*$/, '').trim();
+      const giAkhirShort = ep.akhir.replace(/\s*\(.*?\)\s*$/, '').trim();
+
+      const tagStyles = {
+        DR:  { bg: '#fef3c7', fg: '#b45309' },
+        TWS: { bg: '#ede9fe', fg: '#6d28d9' },
+        DE:  { bg: '#dbeafe', fg: '#1d4ed8' }
+      };
+
+      // Helper to place Red Halo Dot + Callout Card right on the matched Tower
+      function addCalloutOnTower(towerArr, giName, tagText, extraTitle, variantClass = '', yShift = 0) {
+        const tLat = towerArr[2], tLng = towerArr[3];
+        fitPoints.push([tLat, tLng]);
+
+        // Red halo dot on tower
+        const haloIcon = L.divIcon({
           className: '',
-          html: `<div class="tower-badge-icon ${idx === 0 ? 'nearest-pin' : ''}">${tw.code}</div>`,
-          iconSize: [54, 22],
-          iconAnchor: [27, 11]
+          html: `<div class="fl-halo-dot"><div class="fl-halo-ring"></div><div class="fl-halo-core"></div></div>`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
         });
-        const extraTxt = `Selisih ±${Math.round(tw.diffKm * 1000)} m (KM Awal ${tw.kmStart.toFixed(2)})`;
-        const mk = L.marker([tw.lat, tw.lng], { icon }).addTo(faultOverlayLayer);
-        mk.bindTooltip(`${tw.code} • Klik untuk Resume Tower`, { direction: 'top', offset: [0, -10] });
-        mk.on('click', () => openTowerResume(seg, tw.raw, extraTxt));
+        L.marker([tLat, tLng], { icon: haloIcon, zIndexOffset: 950 }).addTo(faultOverlayLayer)
+          .on('click', () => openTowerResume(seg, towerArr, extraTitle));
+
+        // Callout card with downward pointer right above tower
+        const st = tagStyles[tagText] || { bg: '#f1f5f9', fg: '#0f172a' };
+        let cardInner = '';
+        if (variantClass === 'fl-callout-lds') {
+          cardInner = `
+            <div class="fl-callout fl-callout-lds">
+              <div class="fl-callout-gi" style="color:#78350f;">⚡ LDS</div>
+              <div class="fl-callout-tnum">${shortTowerLabel(towerArr[0])}</div>
+            </div>`;
+        } else if (variantClass === 'fl-callout-suspect') {
+          cardInner = `
+            <div class="fl-callout fl-callout-suspect">
+              <div class="fl-callout-gi">⚠ SUSPECT</div>
+              <div class="fl-callout-tnum">${shortTowerLabel(towerArr[0])}</div>
+            </div>`;
+        } else {
+          cardInner = `
+            <div class="fl-callout">
+              <div class="fl-callout-gi">${giName}</div>
+              <div class="fl-callout-row">
+                <span class="fl-callout-tag" style="background:${st.bg};color:${st.fg};">${tagText}</span>
+                <span class="fl-callout-tnum">${shortTowerLabel(towerArr[0])}</span>
+              </div>
+            </div>`;
+        }
+
+        const calloutIcon = L.divIcon({
+          className: '',
+          html: `<div class="fl-callout-wrap">${cardInner}</div>`,
+          iconSize: [88, 44],
+          iconAnchor: [44, 52 + yShift]
+        });
+        const mk = L.marker([tLat, tLng], { icon: calloutIcon, zIndexOffset: 1050 + yShift }).addTo(faultOverlayLayer);
+        mk.bindTooltip(`${extraTitle} • Klik untuk Resume Tower`, { direction: 'top', offset: [0, -48] });
+        mk.on('click', () => openTowerResume(seg, towerArr, extraTitle));
+      }
+
+      // Track vertical offset if multiple sources land on the same tower
+      const towerStackCount = new Map();
+      function nextShift(code) {
+        const c = towerStackCount.get(code) || 0;
+        towerStackCount.set(code, c + 1);
+        return c * 46;
+      }
+
+      // Plot DR / TWS / DE directly on their matched Tower with Callout Card!
+      kmEntries.forEach(e => {
+        const giName = e.side === 'start' ? giAwalShort : giAkhirShort;
+        const srcType = e.label.split(' ')[1]; // DR | TWS | DE
+        const shift = nextShift(e.nearestT[0]);
+        addCalloutOnTower(
+          e.nearestT,
+          giName,
+          srcType,
+          `${e.label} (${e.inputKm.toFixed(2)} km) → ${e.nearestT[0]} (Span ${e.tA[0]}–${e.tB[0]})`,
+          '',
+          shift
+        );
       });
 
-      // Individual DR / TWS / DE color-coded markers
-      kmEntries.forEach((e, idx) => {
-        fitPoints.push([e.lat, e.lng]);
-        const yOff = (idx % 3) * -22 - 18;
-        const pinIcon = L.divIcon({
-          className: '',
-          html: `<div class="src-marker-pin" style="background:${e.color};">${e.label}: ${e.inputKm.toFixed(1)}k</div>`,
-          iconSize: [94, 22],
-          iconAnchor: [47, -yOff]
-        });
-        const mk = L.marker([e.lat, e.lng], { icon: pinIcon, zIndexOffset: 900 + idx }).addTo(faultOverlayLayer);
-        mk.bindTooltip(`${e.label}: ${e.inputKm.toFixed(2)} km • Span ${e.tA[0]}–${e.tB[0]} (Dekat ${e.nearestT[0]})`, { direction: 'top' });
-        mk.on('click', () => openTowerResume(seg, e.nearestT, `${e.label} ${e.inputKm.toFixed(2)} km • Span ${e.tA[0]}–${e.tB[0]}`));
-        L.circleMarker([e.lat, e.lng], { radius: 6, color: '#ffffff', weight: 2, fillColor: e.color, fillOpacity: 1 }).addTo(faultOverlayLayer);
-      });
-
-      // SUSPECT Tower marker
+      // Plot SUSPECT Tower callout
       if (suspectT) {
-        fitPoints.push([suspectT[2], suspectT[3]]);
-        const suspIcon = L.divIcon({
-          className: '',
-          html: `<div class="src-marker-pin" style="background:#b91c1c;border-color:#fef08a;">⚠ SUSPECT ${suspectT[0]}</div>`,
-          iconSize: [118, 24],
-          iconAnchor: [59, 32]
-        });
-        const mk = L.marker([suspectT[2], suspectT[3]], { icon: suspIcon, zIndexOffset: 1100 }).addTo(faultOverlayLayer);
-        mk.on('click', () => openTowerResume(seg, suspectT, `Tower Suspect (${suspectT[0]})`));
+        addCalloutOnTower(suspectT, '', 'SUSPECT', `Tower Suspect (${suspectT[0]})`, 'fl-callout-suspect', nextShift(suspectT[0]));
       }
 
-      // TITIK LDS Tower marker
+      // Plot TITIK LDS Tower callout + lightning bolt symbol
       if (ldsT) {
-        fitPoints.push([ldsT[2], ldsT[3]]);
-        const ldsIcon = L.divIcon({
-          className: '',
-          html: `<div class="src-marker-pin" style="background:#facc15;color:#0f172a;border-color:#0f172a;">⚡ LDS ${ldsT[0]}</div>`,
-          iconSize: [96, 24],
-          iconAnchor: [48, -6]
-        });
-        const mk = L.marker([ldsT[2], ldsT[3]], { icon: ldsIcon, zIndexOffset: 1150 }).addTo(faultOverlayLayer);
-        mk.on('click', () => openTowerResume(seg, ldsT, `Titik Sambaran LDS (${ldsT[0]})`));
+        addCalloutOnTower(ldsT, '', 'LDS', `Titik Sambaran LDS (${ldsT[0]})`, 'fl-callout-lds', nextShift(ldsT[0]));
       }
 
-      // TITIK GPS LDS marker + dashed line to nearest tower
+      // Plot optional GPS LDS strike point (⚡) + dashed line to nearest tower
       if (ldsGpsNearest) {
         fitPoints.push([ldsGpsNearest.lat, ldsGpsNearest.lng]);
         fitPoints.push([ldsGpsNearest.tower[2], ldsGpsNearest.tower[3]]);
         L.polyline([[ldsGpsNearest.lat, ldsGpsNearest.lng], [ldsGpsNearest.tower[2], ldsGpsNearest.tower[3]]], {
           color: '#eab308', weight: 2.5, dashArray: '5, 5'
         }).addTo(faultOverlayLayer);
-        const gpsLdsIcon = L.divIcon({
+        const boltIcon = L.divIcon({
           className: '',
-          html: `<div class="src-marker-pin" style="background:#eab308;color:#0f172a;border-color:#ffffff;">⚡ TITIK LDS (±${Math.round(ldsGpsNearest.distKm * 1000)}m)</div>`,
-          iconSize: [132, 24],
-          iconAnchor: [66, 12]
+          html: `<div style="font-size:22px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.45));">⚡</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
         });
-        const mk = L.marker([ldsGpsNearest.lat, ldsGpsNearest.lng], { icon: gpsLdsIcon, zIndexOffset: 1200 }).addTo(faultOverlayLayer);
-        mk.on('click', () => openTowerResume(seg, ldsGpsNearest.tower, `Titik GPS LDS (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`));
-      }
-
-      // Pulsing Primary Consensus Marker
-      if (kmEntries.length > 0) {
-        const pulseIcon = L.divIcon({
-          className: '',
-          html: `<div class="fault-pulse-wrap"><div class="fault-pulse-ring"></div><div class="fault-pulse-core"></div></div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        });
-        const faultMarker = L.marker([estLat, estLng], { icon: pulseIcon, zIndexOffset: 1050 }).addTo(faultOverlayLayer);
-        faultMarker.bindTooltip(`${primaryLabel} • Span ${tA[0]}–${tB[0]}`, { direction: 'top', offset: [0, -14] });
-        faultMarker.on('click', () => openTowerResume(seg, nearest.raw, faultInfoForDrawer));
+        L.marker([ldsGpsNearest.lat, ldsGpsNearest.lng], { icon: boltIcon, zIndexOffset: 1200 })
+          .addTo(faultOverlayLayer)
+          .bindTooltip(`Titik GPS LDS (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`)
+          .on('click', () => openTowerResume(seg, ldsGpsNearest.tower, `Titik GPS LDS (±${Math.round(ldsGpsNearest.distKm * 1000)} m)`));
+        if (!ldsT || ldsT[0] !== ldsGpsNearest.tower[0]) {
+          addCalloutOnTower(ldsGpsNearest.tower, '', 'LDS', `Titik GPS LDS → Dekat ${ldsGpsNearest.tower[0]}`, 'fl-callout-lds', nextShift(ldsGpsNearest.tower[0]));
+        }
       }
 
       // Update Landscape Bottom Resume Bar with Nearest Tower
@@ -2510,11 +2818,12 @@
 
       if (shouldZoom) {
         if (fitPoints.length > 1) {
-          map.fitBounds(fitPoints, { padding: [60, 60], maxZoom: 15 });
+          map.fitBounds(fitPoints, { padding: [70, 70], maxZoom: 15 });
         } else {
           map.setView([estLat, estLng], 15, { animate: true });
         }
       }
+      renderAnimalIconsLayer();
     }
 
     function zoomToTowerRich(segId, code, faultInfoText = '') {
