@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="data/towers_data.js?v=20261212-3"></script>
+  <script src="data/towers_data.js?v=20261215-1"></script>
   <style>
     :root {
       --pln-navy: #002b54;
@@ -27,7 +27,7 @@
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
-      --panel-w: 330px;
+      --panel-w: 350px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1032,6 +1032,135 @@
       border-color: #ffffff;
     }
 
+    /* Multi-source Fault Locator Inputs (DR / TWS / DE / SUSPECT / LDS) */
+    .gi-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 9px;
+      margin-bottom: 8px;
+    }
+
+    .gi-box-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--pln-navy);
+    }
+
+    .gi-tag {
+      font-size: 9.2px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .gi-tag-awal { background: #dbeafe; color: #1d4ed8; }
+    .gi-tag-akhir { background: #ffedd5; color: #c2410c; }
+
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tri-cell label {
+      display: block;
+      font-size: 9.8px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+      letter-spacing: 0.2px;
+    }
+
+    .tri-cell input {
+      width: 100%;
+      height: 32px;
+      border: 1.4px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pln-navy);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .tri-cell input:focus {
+      border-color: var(--pln-cyan);
+      box-shadow: 0 0 0 2px rgba(0, 162, 185, 0.16);
+    }
+
+    .btn-action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    .btn-reset-form {
+      height: 41px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset-form:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      color: var(--pln-navy);
+    }
+
+    .src-marker-pin {
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .src-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+
+    .src-summary-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 3.5px solid var(--pln-blue);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .src-summary-row:hover { background: #f0f9ff; }
+    .src-summary-tag { font-weight: 800; color: var(--pln-navy); white-space: nowrap; }
+    .src-summary-val { color: #334155; font-weight: 600; text-align: right; }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1183,33 +1312,75 @@
             <select class="select-box" id="flSegment" onchange="onSegmentChange()"></select>
           </div>
 
-          <div class="field">
-            <label>Arah Pengukuran Fault Locator (Sisi GI)</label>
-            <div class="dir-toggle">
-              <button type="button" class="dir-btn active" id="dirStart" onclick="setDirection('start')">
-                Dari Tower Awal
-                <small id="dirStartLbl">#0001 → Akhir</small>
-              </button>
-              <button type="button" class="dir-btn" id="dirEnd" onclick="setDirection('end')">
-                Dari Tower Akhir
-                <small id="dirEndLbl">Akhir → #0001</small>
-              </button>
+          <!-- SISI AWAL: DR / TWS / DE -->
+          <div class="gi-box">
+            <div class="gi-box-head">
+              <span class="gi-tag gi-tag-awal">AWAL</span>
+              <span id="giAwalName">Tower Awal (#0001)</span>
+            </div>
+            <div class="tri-grid">
+              <div class="tri-cell">
+                <label for="flAwalDr">DR</label>
+                <input type="text" inputmode="decimal" id="flAwalDr" placeholder="km" />
+              </div>
+              <div class="tri-cell">
+                <label for="flAwalTws">TWS</label>
+                <input type="text" inputmode="decimal" id="flAwalTws" placeholder="km" />
+              </div>
+              <div class="tri-cell">
+                <label for="flAwalDe">DE</label>
+                <input type="text" inputmode="decimal" id="flAwalDe" placeholder="km" />
+              </div>
             </div>
           </div>
 
-          <div class="field">
+          <!-- SISI AKHIR: DR / TWS / DE -->
+          <div class="gi-box">
+            <div class="gi-box-head">
+              <span class="gi-tag gi-tag-akhir">AKHIR</span>
+              <span id="giAkhirName">Tower Akhir</span>
+            </div>
+            <div class="tri-grid">
+              <div class="tri-cell">
+                <label for="flAkhirDr">DR</label>
+                <input type="text" inputmode="decimal" id="flAkhirDr" placeholder="km" />
+              </div>
+              <div class="tri-cell">
+                <label for="flAkhirTws">TWS</label>
+                <input type="text" inputmode="decimal" id="flAkhirTws" placeholder="km" />
+              </div>
+              <div class="tri-cell">
+                <label for="flAkhirDe">DE</label>
+                <input type="text" inputmode="decimal" id="flAkhirDe" placeholder="km" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SUSPECT & TITIK LDS -->
+          <div class="row-2">
+            <div class="field" style="margin-bottom:8px;">
+              <label style="color:#b91c1c;">⚠ SUSPECT</label>
+              <select class="select-box" id="flSuspect" style="height:34px;font-size:12px;">
+                <option value="">— Pilih —</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label style="color:#b45309;">⚡ TITIK LDS</label>
+              <select class="select-box" id="flLdsTower" style="height:34px;font-size:12px;">
+                <option value="">— Pilih —</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:9px;">
             <label>
-              <span>Jarak Gangguan (Kilometer Relay)</span>
-              <span class="field-hint" id="flMaxHint">Maks: -- km</span>
+              <span>Koordinat GPS Titik LDS (Opsional)</span>
+              <span class="field-hint">Lat, Lng</span>
             </label>
-            <div class="km-input-wrap">
-              <input type="text" inputmode="decimal" class="input-box" id="flKmInput" placeholder="Contoh: 12.5" oninput="onKmInput()" />
-              <span class="km-unit">KM</span>
-            </div>
-            <input type="range" class="km-slider" id="flKmSlider" min="0" max="100" step="0.05" value="0" oninput="onSliderInput()" />
+            <input type="text" class="input-box" id="flLdsCoord" style="height:33px;font-size:12px;" placeholder="Contoh: -2.1556, 103.7526" />
           </div>
 
-          <div class="field">
+          <div class="field" style="margin-bottom:10px;">
             <label>Radius Toleransi Pencarian Tower (± KM)</label>
             <div class="tol-chips">
               <button type="button" class="chip" data-tol="0.3" onclick="setTolerance(0.3)">± 0.3 km</button>
@@ -1219,22 +1390,26 @@
             </div>
           </div>
 
-          <button type="button" class="btn-primary" onclick="locateFault(true)">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            Cari Titik Gangguan di Peta
-          </button>
+          <div class="btn-action-row">
+            <button type="button" class="btn-primary" onclick="locateFault(true)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              Cari Tower
+            </button>
+            <button type="button" class="btn-reset-form" onclick="resetFaultForm()">Reset</button>
+          </div>
 
           <!-- RESULT CARD -->
           <div class="result-card" id="resultCard">
             <div class="result-head">
               <div class="result-head-title">
-                <span>Hasil Estimasi Fault Locator</span>
+                <span>Hasil Pencarian Lokasi Gangguan</span>
               </div>
-              <span class="badge-alert" id="resKmBadge">0.00 km</span>
+              <span class="badge-alert" id="resKmBadge">0 sumber</span>
             </div>
             <div class="result-body">
+              <div class="src-summary-list" id="srcSummaryList"></div>
               <div class="res-highlight">
-                <div class="res-span-label">Estimasi Lokasi Gangguan</div>
+                <div class="res-span-label" id="resMainLabel">Estimasi Lokasi Gangguan</div>
                 <div class="res-span-val" id="resSpanVal">-</div>
                 <div class="res-meta" id="resMeta">-</div>
               </div>
@@ -1900,28 +2075,35 @@
       onSegmentChange();
     }
 
+    function parseSegmentEndpoints(seg) {
+      const cleaned = seg.id.replace(/^TRS\s*\d+\s*KV\s*/i, '').trim();
+      const parts = cleaned.split(/\s*-\s*/).map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        return { awal: `${parts[0]} (${seg.firstTower})`, akhir: `${parts[parts.length - 1]} (${seg.lastTower})` };
+      }
+      return { awal: `Tower Awal (${seg.firstTower})`, akhir: `Tower Akhir (${seg.lastTower})` };
+    }
+
     function onSegmentChange() {
       const seg = getSelectedSegment();
       if (!seg) return;
 
       document.getElementById('flSegInfo').textContent = `${seg.totalKm.toFixed(2)} km • ${seg.count} tower`;
-      document.getElementById('flMaxHint').textContent = `Maks: ${seg.totalKm.toFixed(2)} km`;
-      document.getElementById('dirStartLbl').textContent = `${seg.firstTower} → ${seg.lastTower}`;
-      document.getElementById('dirEndLbl').textContent = `${seg.lastTower} → ${seg.firstTower}`;
+      const ep = parseSegmentEndpoints(seg);
+      document.getElementById('giAwalName').textContent = ep.awal;
+      document.getElementById('giAkhirName').textContent = ep.akhir;
 
-      const slider = document.getElementById('flKmSlider');
-      slider.max = seg.totalKm.toFixed(2);
+      // Populate Suspect & LDS tower dropdowns for this segment
+      const opts = `<option value="">— Pilih —</option>` + seg.towers.map(t =>
+        `<option value="${t[0]}">${t[0]} (KM ${t[4].toFixed(2)})</option>`
+      ).join('');
+      document.getElementById('flSuspect').innerHTML = opts;
+      document.getElementById('flLdsTower').innerHTML = opts;
 
-      const kmVal = parseKm(document.getElementById('flKmInput').value);
-      if (!isNaN(kmVal) && kmVal >= 0 && kmVal <= seg.totalKm) {
-        slider.value = kmVal;
-        locateFault(false);
-      } else {
-        slider.value = 0;
-        faultOverlayLayer.clearLayers();
-        document.getElementById('resultCard').classList.remove('visible');
-        focusSegment(seg.id);
-      }
+      // Clear previous results on segment change
+      faultOverlayLayer.clearLayers();
+      document.getElementById('resultCard').classList.remove('visible');
+      focusSegment(seg.id);
     }
 
     function getSelectedSegment() {
@@ -1929,21 +2111,14 @@
       return DATA.segments.find(s => s.id === id);
     }
 
-    function setDirection(dir) {
-      faultDirection = dir;
-      document.getElementById('dirStart').classList.toggle('active', dir === 'start');
-      document.getElementById('dirEnd').classList.toggle('active', dir === 'end');
-      const kmVal = parseKm(document.getElementById('flKmInput').value);
-      if (!isNaN(kmVal)) locateFault(true);
-    }
-
     function setTolerance(tol) {
       faultTolerance = tol;
       document.querySelectorAll('.tol-chips .chip[data-tol]').forEach(c => {
         c.classList.toggle('active', parseFloat(c.dataset.tol) === tol);
       });
-      const kmVal = parseKm(document.getElementById('flKmInput').value);
-      if (!isNaN(kmVal)) locateFault(false);
+      if (document.getElementById('resultCard').classList.contains('visible')) {
+        locateFault(false);
+      }
     }
 
     function parseKm(val) {
@@ -1953,76 +2128,149 @@
       return parseFloat(cleaned);
     }
 
-    function onKmInput() {
-      const seg = getSelectedSegment();
-      const km = parseKm(document.getElementById('flKmInput').value);
-      if (seg && !isNaN(km)) {
-        document.getElementById('flKmSlider').value = Math.min(Math.max(km, 0), seg.totalKm);
-        locateFault(false);
-      }
+    function parseLatLng(str) {
+      if (!str || !str.trim()) return null;
+      const parts = str.trim().split(/[\s,;]+/).filter(Boolean);
+      if (parts.length < 2) return null;
+      const lat = parseFloat(parts[0].replace(',', '.'));
+      const lng = parseFloat(parts[1].replace(',', '.'));
+      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+      return { lat, lng };
     }
 
-    function onSliderInput() {
-      const val = parseFloat(document.getElementById('flKmSlider').value);
-      document.getElementById('flKmInput').value = val.toFixed(2);
-      locateFault(false);
+    function haversineKmJs(lat1, lon1, lat2, lon2) {
+      const R = 6371.0088;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function resetFaultForm() {
+      ['flAwalDr', 'flAwalTws', 'flAwalDe', 'flAkhirDr', 'flAkhirTws', 'flAkhirDe', 'flLdsCoord'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('flSuspect').value = '';
+      document.getElementById('flLdsTower').value = '';
+      faultOverlayLayer.clearLayers();
+      document.getElementById('resultCard').classList.remove('visible');
+      const seg = getSelectedSegment();
+      if (seg) focusSegment(seg.id);
+    }
+
+    function interpolateOnSegment(seg, kmFromStart) {
+      const towers = seg.towers;
+      const clamped = Math.min(Math.max(kmFromStart, 0), seg.totalKm);
+      let idxA = 0, idxB = 1;
+      for (let i = 0; i < towers.length - 1; i++) {
+        if (clamped >= towers[i][4] && clamped <= towers[i + 1][4]) {
+          idxA = i; idxB = i + 1; break;
+        }
+        if (i === towers.length - 2) { idxA = i; idxB = i + 1; }
+      }
+      const tA = towers[idxA], tB = towers[idxB];
+      const spanKm = Math.max(0.0001, tB[4] - tA[4]);
+      const ratio = Math.min(1, Math.max(0, (clamped - tA[4]) / spanKm));
+      const lat = tA[2] + (tB[2] - tA[2]) * ratio;
+      const lng = tA[3] + (tB[3] - tA[3]) * ratio;
+      const distFromAM = Math.round((clamped - tA[4]) * 1000);
+      const distToBM = Math.round((tB[4] - clamped) * 1000);
+      const nearestT = distFromAM <= distToBM ? tA : tB;
+      const nearestDiffM = Math.min(distFromAM, distToBM);
+      return { kmFromStart: clamped, lat, lng, tA, tB, distFromAM, distToBM, nearestT, nearestDiffM };
     }
 
     function locateFault(shouldZoom = true) {
       const seg = getSelectedSegment();
       if (!seg || seg.towers.length < 2) return;
 
-      let inputKm = parseKm(document.getElementById('flKmInput').value);
-      if (isNaN(inputKm) || inputKm < 0) {
-        if (shouldZoom) showToast('Masukkan nilai kilometer yang valid (contoh: 12.5)');
+      const ep = parseSegmentEndpoints(seg);
+      const towers = seg.towers;
+
+      // 1. Collect all 6 KM inputs (AWAL & AKHIR: DR, TWS, DE)
+      const kmSpecs = [
+        { id: 'flAwalDr',  label: 'AWAL DR',  side: 'start', color: '#ef4444' },
+        { id: 'flAwalTws', label: 'AWAL TWS', side: 'start', color: '#7c3aed' },
+        { id: 'flAwalDe',  label: 'AWAL DE',  side: 'start', color: '#2563eb' },
+        { id: 'flAkhirDr', label: 'AKHIR DR', side: 'end',   color: '#ea580c' },
+        { id: 'flAkhirTws',label: 'AKHIR TWS',side: 'end',   color: '#db2777' },
+        { id: 'flAkhirDe', label: 'AKHIR DE', side: 'end',   color: '#0891b2' }
+      ];
+
+      const kmEntries = [];
+      for (const sp of kmSpecs) {
+        const val = parseKm(document.getElementById(sp.id).value);
+        if (!isNaN(val) && val >= 0) {
+          const clampedInput = Math.min(val, seg.totalKm);
+          const kmFromStart = sp.side === 'start' ? clampedInput : Math.max(0, seg.totalKm - clampedInput);
+          const pos = interpolateOnSegment(seg, kmFromStart);
+          kmEntries.push({ ...sp, inputKm: val, isOver: val > seg.totalKm, ...pos });
+        }
+      }
+
+      // 2. Suspect Tower & Titik LDS (Tower or GPS)
+      const suspectCode = document.getElementById('flSuspect').value;
+      const suspectT = suspectCode ? towers.find(t => t[0] === suspectCode) : null;
+
+      const ldsCode = document.getElementById('flLdsTower').value;
+      const ldsT = ldsCode ? towers.find(t => t[0] === ldsCode) : null;
+
+      const ldsCoordRaw = document.getElementById('flLdsCoord').value;
+      const ldsGps = parseLatLng(ldsCoordRaw);
+      let ldsGpsNearest = null;
+      if (ldsGps) {
+        let bestT = towers[0], bestD = Infinity;
+        for (const t of towers) {
+          const d = haversineKmJs(ldsGps.lat, ldsGps.lng, t[2], t[3]);
+          if (d < bestD) { bestD = d; bestT = t; }
+        }
+        ldsGpsNearest = { ...ldsGps, tower: bestT, distKm: bestD };
+      }
+
+      const totalSources = kmEntries.length + (suspectT ? 1 : 0) + (ldsT ? 1 : 0) + (ldsGpsNearest ? 1 : 0);
+      if (totalSources === 0) {
+        if (shouldZoom) showToast('Isi minimal satu nilai DR / TWS / DE, Suspect, atau Titik LDS');
         return;
       }
 
-      const clampedKm = Math.min(inputKm, seg.totalKm);
-      const isOverMax = inputKm > seg.totalKm;
+      // 3. Determine primary center point (Consensus average of KM entries, fallback Suspect/LDS)
+      let centerKmFromStart = 0;
+      let primaryPos = null;
+      let primaryLabel = 'Estimasi Lokasi Gangguan';
 
-      // Target distance measured from tower #0 (start of segment)
-      const kmFromStart = faultDirection === 'start' ? clampedKm : Math.max(0, seg.totalKm - clampedKm);
-
-      // Find enclosing span [tA, tB]
-      const towers = seg.towers;
-      let idxA = 0;
-      let idxB = 1;
-      for (let i = 0; i < towers.length - 1; i++) {
-        if (kmFromStart >= towers[i][4] && kmFromStart <= towers[i + 1][4]) {
-          idxA = i;
-          idxB = i + 1;
-          break;
-        }
-        if (i === towers.length - 2) {
-          idxA = i;
-          idxB = i + 1;
-        }
+      if (kmEntries.length > 0) {
+        centerKmFromStart = kmEntries.reduce((acc, e) => acc + e.kmFromStart, 0) / kmEntries.length;
+        primaryPos = interpolateOnSegment(seg, centerKmFromStart);
+        primaryLabel = kmEntries.length > 1
+          ? `Titik Konsensus (Rata-Rata ${kmEntries.length} Sumber KM)`
+          : `Estimasi ${kmEntries[0].label} (${kmEntries[0].inputKm.toFixed(2)} km)`;
+      } else if (suspectT) {
+        centerKmFromStart = suspectT[4];
+        primaryPos = interpolateOnSegment(seg, centerKmFromStart);
+        primaryLabel = `Tower Suspect (${suspectT[0]})`;
+      } else if (ldsT) {
+        centerKmFromStart = ldsT[4];
+        primaryPos = interpolateOnSegment(seg, centerKmFromStart);
+        primaryLabel = `Titik Sambaran LDS (${ldsT[0]})`;
+      } else if (ldsGpsNearest) {
+        centerKmFromStart = ldsGpsNearest.tower[4];
+        primaryPos = interpolateOnSegment(seg, centerKmFromStart);
+        primaryLabel = `Titik GPS LDS (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`;
       }
 
-      const tA = towers[idxA];
-      const tB = towers[idxB];
-      const spanKm = Math.max(0.0001, tB[4] - tA[4]);
-      const ratio = Math.min(1, Math.max(0, (kmFromStart - tA[4]) / spanKm));
+      const { lat: estLat, lng: estLng, tA, tB, distFromAM, distToBM } = primaryPos;
 
-      const estLat = tA[2] + (tB[2] - tA[2]) * ratio;
-      const estLng = tA[3] + (tB[3] - tA[3]) * ratio;
-      const distFromAM = Math.round((kmFromStart - tA[4]) * 1000);
-      const distToBM = Math.round((tB[4] - kmFromStart) * 1000);
-
-      // Collect towers within tolerance radius
+      // 4. Collect nearby towers around consensus center
       const nearby = towers.map(t => {
-        const distFromDir = faultDirection === 'start' ? t[4] : Math.max(0, seg.totalKm - t[4]);
-        const diffKm = Math.abs(distFromDir - clampedKm);
-        return { code: t[0], name: t[1], lat: t[2], lng: t[3], kmDir: distFromDir, diffKm, raw: t, meta: t[5] || {} };
+        const diffKm = Math.abs(t[4] - centerKmFromStart);
+        return { code: t[0], name: t[1], lat: t[2], lng: t[3], kmStart: t[4], kmEnd: Math.max(0, seg.totalKm - t[4]), diffKm, raw: t, meta: t[5] || {} };
       }).filter(x => x.diffKm <= faultTolerance)
         .sort((a, b) => a.diffKm - b.diffKm);
 
-      // Ensure at least the 2 span towers are included if radius is super tight
       if (nearby.length === 0) {
         [tA, tB].forEach(t => {
-          const distFromDir = faultDirection === 'start' ? t[4] : Math.max(0, seg.totalKm - t[4]);
-          nearby.push({ code: t[0], name: t[1], lat: t[2], lng: t[3], kmDir: distFromDir, diffKm: Math.abs(distFromDir - clampedKm), raw: t, meta: t[5] || {} });
+          nearby.push({ code: t[0], name: t[1], lat: t[2], lng: t[3], kmStart: t[4], kmEnd: Math.max(0, seg.totalKm - t[4]), diffKm: Math.abs(t[4] - centerKmFromStart), raw: t, meta: t[5] || {} });
         });
         nearby.sort((a, b) => a.diffKm - b.diffKm);
       }
@@ -2030,19 +2278,49 @@
       const nearest = nearby[0];
       const nm = nearest.meta || {};
 
-      // Render UI result card
+      // 5. Render Per-Source Summary List
+      const srcRows = [];
+      kmEntries.forEach(e => {
+        srcRows.push(`
+          <div class="src-summary-row" style="border-left-color:${e.color};" onclick="map.setView([${e.lat},${e.lng}],15,{animate:true})">
+            <span class="src-summary-tag" style="color:${e.color};">${e.label} (${e.inputKm.toFixed(2)} km)</span>
+            <span class="src-summary-val">Span ${e.tA[0]}–${e.tB[0]} • Dekat ${e.nearestT[0]}</span>
+          </div>
+        `);
+      });
+      if (suspectT) {
+        srcRows.push(`
+          <div class="src-summary-row" style="border-left-color:#d97706;" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${suspectT[0]}', 'Tower Suspect')">
+            <span class="src-summary-tag" style="color:#b91c1c;">⚠ SUSPECT</span>
+            <span class="src-summary-val">${suspectT[0]} (KM ${suspectT[4].toFixed(2)})</span>
+          </div>
+        `);
+      }
+      if (ldsT) {
+        srcRows.push(`
+          <div class="src-summary-row" style="border-left-color:#eab308;" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${ldsT[0]}', 'Titik Sambaran LDS')">
+            <span class="src-summary-tag" style="color:#a16207;">⚡ TITIK LDS</span>
+            <span class="src-summary-val">${ldsT[0]} (KM ${ldsT[4].toFixed(2)})</span>
+          </div>
+        `);
+      }
+      if (ldsGpsNearest) {
+        srcRows.push(`
+          <div class="src-summary-row" style="border-left-color:#eab308;" onclick="map.setView([${ldsGpsNearest.lat},${ldsGpsNearest.lng}],15,{animate:true})">
+            <span class="src-summary-tag" style="color:#a16207;">⚡ GPS LDS</span>
+            <span class="src-summary-val">Dekat ${ldsGpsNearest.tower[0]} (±${Math.round(ldsGpsNearest.distKm * 1000)} m)</span>
+          </div>
+        `);
+      }
+
       const card = document.getElementById('resultCard');
       card.classList.add('visible');
-      document.getElementById('resKmBadge').textContent = `${inputKm.toFixed(2)} km`;
-      document.getElementById('resSpanVal').textContent = `Span ${tA[0]} s/d ${tB[0]}`;
-
-      const dirLabel = faultDirection === 'start'
-        ? `Dari Awal (${seg.firstTower} → ${seg.lastTower})`
-        : `Dari Akhir (${seg.lastTower} → ${seg.firstTower})`;
-
-      let warnHtml = isOverMax
-        ? `<div style="color:#dc2626;font-weight:700;margin-top:4px;">Catatan: Input ${inputKm.toFixed(2)} km melebihi panjang koridor (${seg.totalKm.toFixed(2)} km), ditampilkan di ujung segmen.</div>`
-        : '';
+      document.getElementById('resKmBadge').textContent = `${totalSources} sumber`;
+      document.getElementById('srcSummaryList').innerHTML = srcRows.join('');
+      document.getElementById('resMainLabel').textContent = primaryLabel;
+      document.getElementById('resSpanVal').textContent = kmEntries.length > 0
+        ? `Span ${tA[0]} s/d ${tB[0]}`
+        : `Tower ${nearest.code}`;
 
       const anim = formatAnimalStatusText(nm);
       const gndSummaryTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : 'Belum Ukur';
@@ -2051,16 +2329,15 @@
       const abSummaryTxt = `${anim.rawanTxt} • ${(nm.ab && nm.ab.length) ? 'Terpasang: ' + nm.ab.join(', ') : 'Belum Terpasang'}`;
 
       document.getElementById('resMeta').innerHTML = `
-        <div>Posisi di span: <strong>${distFromAM} m</strong> dari <strong>${tA[0]}</strong> • <strong>${distToBM} m</strong> ke <strong>${tB[0]}</strong></div>
-        <div>Tower terdekat: <strong>${nearest.code}</strong> (selisih ±${Math.round(nearest.diffKm * 1000)} m)</div>
-        <div>Koordinat estimasi: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
+        <div>Posisi KM Awal: <strong>${centerKmFromStart.toFixed(2)} km</strong> • Akhir: <strong>${Math.max(0, seg.totalKm - centerKmFromStart).toFixed(2)} km</strong></div>
+        <div>Tower terdekat: <strong>${nearest.code}</strong> (±${Math.round(nearest.diffKm * 1000)} m) • Span: <strong>${distFromAM} m</strong> dari ${tA[0]}</div>
+        <div>Koordinat: <strong>${estLat.toFixed(6)}, ${estLng.toFixed(6)}</strong></div>
         <div class="fl-resume-grid">
           <div class="fl-resume-line"><span class="fl-resume-k">Pentanahan</span><span>: <strong>${gndSummaryTxt}</strong></span></div>
           <div class="fl-resume-line"><span class="fl-resume-k">Geografis</span><span>: ${geoSummaryTxt}</span></div>
           <div class="fl-resume-line"><span class="fl-resume-k">Prot. Petir</span><span>: <strong>${lpSummaryTxt}</strong></span></div>
           <div class="fl-resume-line"><span class="fl-resume-k">Anti Binatang</span><span>: <strong>${abSummaryTxt}</strong></span></div>
         </div>
-        ${warnHtml}
       `;
 
       const gmapsUrl = `https://www.google.com/maps?q=${estLat.toFixed(6)},${estLng.toFixed(6)}`;
@@ -2068,13 +2345,13 @@
 
       document.getElementById('nearbyCount').textContent = `${nearby.length} tower (±${faultTolerance} km)`;
       document.getElementById('nearbyList').innerHTML = nearby.map((tw, idx) => `
-        <div class="tower-row ${idx === 0 ? 'nearest' : ''}" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${tw.code}', 'Selisih ke Fault: ±${Math.round(tw.diffKm * 1000)} m (KM ${tw.kmDir.toFixed(2)})')">
+        <div class="tower-row ${idx === 0 ? 'nearest' : ''}" onclick="zoomToTowerRich('${seg.id.replace(/'/g, "\\'")}', '${tw.code}', 'Selisih ±${Math.round(tw.diffKm * 1000)} m (KM Awal ${tw.kmStart.toFixed(2)})')">
           <div class="tw-info">
             <div class="tw-code">
               ${tw.code}
               ${idx === 0 ? '<span class="tw-tag-near">TERDEKAT</span>' : ''}
             </div>
-            <div class="tw-sub">KM ${tw.kmDir.toFixed(2)} • ±${Math.round(tw.diffKm * 1000)} m • ${tw.lat.toFixed(5)}, ${tw.lng.toFixed(5)}</div>
+            <div class="tw-sub">KM ${tw.kmStart.toFixed(2)} / ${tw.kmEnd.toFixed(2)} • ±${Math.round(tw.diffKm * 1000)} m</div>
             ${buildMiniPillsHtml(tw.meta)}
           </div>
           <a class="tw-gmaps" href="https://www.google.com/maps?q=${tw.lat},${tw.lng}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Navigasi Google Maps">
@@ -2083,7 +2360,7 @@
         </div>
       `).join('');
 
-      // Prepare WhatsApp report text (lengkap termasuk jenis kerawanan binatang KERA/BURUNG/ULAR, 1 nilai pentanahan acuan)
+      // 6. Prepare Complete WhatsApp Report (DR/TWS/DE, Suspect, LDS + 1 nilai pentanahan + jenis binatang)
       const nearbyCodes = nearby.slice(0, 6).map(x => x.code).join(', ');
       const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : '-';
       const geoTxt = `${nm.el !== undefined ? nm.el + ' mdpl' : '-'}${nm.tp ? ' / ' + nm.tp : ''}${nm.lu ? ' / ' + nm.lu : ''}${nm.rs ? ' / R-Soil ' + nm.rs + ' Ω·m' : ''}`;
@@ -2092,11 +2369,17 @@
       const abDevTxt = (nm.ab && nm.ab.length) ? nm.ab.join(', ') : 'Belum Terpasang';
       const abRtlTxt = (nm.abrtl && nm.abrtl.length) ? ` | RTL: ${nm.abrtl.join(', ')}` : '';
 
-      lastReportText = [
+      const waLines = [
         `*ESTIMASI FAULT LOCATOR TRANSMISI — PLN UPT PALEMBANG*`,
-        `Penghantar : ${seg.id} (${seg.kv} kV)`,
-        `Arah Ukur  : ${dirLabel}`,
-        `Jarak Fault: ${inputKm.toFixed(2)} km (Toleransi ±${faultTolerance} km)`,
+        `Penghantar : ${seg.id} (${seg.kv} kV)`
+      ];
+      kmEntries.forEach(e => {
+        waLines.push(`${e.label.padEnd(10, ' ')} : ${e.inputKm.toFixed(2)} km → Span ${e.tA[0]}–${e.tB[0]} (Dekat ${e.nearestT[0]})`);
+      });
+      if (suspectT) waLines.push(`SUSPECT    : ${suspectT[0]} (KM ${suspectT[4].toFixed(2)})`);
+      if (ldsT) waLines.push(`TITIK LDS  : ${ldsT[0]} (KM ${ldsT[4].toFixed(2)})`);
+      if (ldsGpsNearest) waLines.push(`GPS LDS    : ${ldsGpsNearest.lat.toFixed(5)}, ${ldsGpsNearest.lng.toFixed(5)} (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`);
+      waLines.push(
         `Est. Span  : ${tA[0]} s/d ${tB[0]} (${distFromAM} m dari ${tA[0]})`,
         `Twr Dekat  : ${nearest.code} (±${Math.round(nearest.diffKm * 1000)} m)`,
         `Pentanahan : ${gndTxt}`,
@@ -2107,34 +2390,36 @@
         `Cek Radius : ${nearbyCodes}`,
         `Koordinat  : ${estLat.toFixed(6)}, ${estLng.toFixed(6)}`,
         `Google Maps: ${gmapsUrl}`
-      ].join('\n');
+      );
+      lastReportText = waLines.join('\n');
 
-      const faultInfoForDrawer = `Fault ${inputKm.toFixed(2)} km • Span ${tA[0]} s/d ${tB[0]} • Selisih ±${Math.round(nearest.diffKm * 1000)} m`;
+      const faultInfoForDrawer = `${primaryLabel} • Span ${tA[0]}–${tB[0]}`;
       lastNearestInfo = { seg, raw: nearest.raw, faultInfoText: faultInfoForDrawer };
 
-      // Render on Map
+      // 7. Render Everything on Map
       faultOverlayLayer.clearLayers();
       selectedSegTowersLayer.clearLayers();
 
-      // Highlight full corridor
       const segLatLngs = towers.map(t => [t[2], t[3]]);
-      L.polyline(segLatLngs, { color: '#facc15', weight: 6, opacity: 0.7 }).addTo(faultOverlayLayer);
+      L.polyline(segLatLngs, { color: '#facc15', weight: 6, opacity: 0.65 }).addTo(faultOverlayLayer);
       L.polyline(segLatLngs, { color: KV_COLORS[seg.kv] || '#0284c7', weight: 3.2, opacity: 1 }).addTo(faultOverlayLayer);
 
-      // Highlight exact fault span in red
-      L.polyline([[tA[2], tA[3]], [tB[2], tB[3]]], { color: '#ed1c24', weight: 6, opacity: 0.95 }).addTo(faultOverlayLayer);
+      // Highlight primary span in red
+      L.polyline([[tA[2], tA[3]], [tB[2], tB[3]]], { color: '#ed1c24', weight: 6, opacity: 0.92 }).addTo(faultOverlayLayer);
 
       // Tolerance radius circle
       L.circle([estLat, estLng], {
         radius: faultTolerance * 1000,
         color: '#ed1c24',
-        weight: 1.8,
+        weight: 1.6,
         dashArray: '6, 6',
         fillColor: '#ef4444',
-        fillOpacity: 0.12
+        fillOpacity: 0.10
       }).addTo(faultOverlayLayer);
 
-      // Nearby tower pins — click opens non-overlapping Full Resume Drawer!
+      const fitPoints = [[estLat, estLng]];
+
+      // Nearby tower pins
       nearby.forEach((tw, idx) => {
         const icon = L.divIcon({
           className: '',
@@ -2142,34 +2427,93 @@
           iconSize: [54, 22],
           iconAnchor: [27, 11]
         });
-        const extraFaultText = `Fault ${inputKm.toFixed(2)} km • Selisih ±${Math.round(tw.diffKm * 1000)} m (KM ${tw.kmDir.toFixed(2)})`;
+        const extraTxt = `Selisih ±${Math.round(tw.diffKm * 1000)} m (KM Awal ${tw.kmStart.toFixed(2)})`;
         const mk = L.marker([tw.lat, tw.lng], { icon }).addTo(faultOverlayLayer);
-        mk.bindTooltip(`${tw.code} • Klik untuk Resume Full Tower`, { direction: 'top', offset: [0, -10] });
-        mk.on('click', () => openTowerResume(seg, tw.raw, extraFaultText));
+        mk.bindTooltip(`${tw.code} • Klik untuk Resume Tower`, { direction: 'top', offset: [0, -10] });
+        mk.on('click', () => openTowerResume(seg, tw.raw, extraTxt));
       });
 
-      // Pulsing Fault Marker (hover tooltip only — never blocks pins!)
-      const pulseIcon = L.divIcon({
-        className: '',
-        html: `<div class="fault-pulse-wrap"><div class="fault-pulse-ring"></div><div class="fault-pulse-core"></div></div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
+      // Individual DR / TWS / DE color-coded markers
+      kmEntries.forEach((e, idx) => {
+        fitPoints.push([e.lat, e.lng]);
+        const yOff = (idx % 3) * -22 - 18;
+        const pinIcon = L.divIcon({
+          className: '',
+          html: `<div class="src-marker-pin" style="background:${e.color};">${e.label}: ${e.inputKm.toFixed(1)}k</div>`,
+          iconSize: [94, 22],
+          iconAnchor: [47, -yOff]
+        });
+        const mk = L.marker([e.lat, e.lng], { icon: pinIcon, zIndexOffset: 900 + idx }).addTo(faultOverlayLayer);
+        mk.bindTooltip(`${e.label}: ${e.inputKm.toFixed(2)} km • Span ${e.tA[0]}–${e.tB[0]} (Dekat ${e.nearestT[0]})`, { direction: 'top' });
+        mk.on('click', () => openTowerResume(seg, e.nearestT, `${e.label} ${e.inputKm.toFixed(2)} km • Span ${e.tA[0]}–${e.tB[0]}`));
+        L.circleMarker([e.lat, e.lng], { radius: 6, color: '#ffffff', weight: 2, fillColor: e.color, fillOpacity: 1 }).addTo(faultOverlayLayer);
       });
 
-      const faultMarker = L.marker([estLat, estLng], { icon: pulseIcon, zIndexOffset: 1000 })
-        .addTo(faultOverlayLayer);
-      faultMarker.bindTooltip(`Titik Estimasi Fault: ${inputKm.toFixed(2)} km (Span ${tA[0]}–${tB[0]})`, { direction: 'top', offset: [0, -14] });
-      faultMarker.on('click', () => openTowerResume(seg, nearest.raw, faultInfoForDrawer));
-
-      // Auto-open docked Full Resume Drawer on desktop so everything is visible side-by-side without overlapping map!
-      if (window.innerWidth > 900) {
-        openTowerResume(seg, nearest.raw, faultInfoForDrawer);
+      // SUSPECT Tower marker
+      if (suspectT) {
+        fitPoints.push([suspectT[2], suspectT[3]]);
+        const suspIcon = L.divIcon({
+          className: '',
+          html: `<div class="src-marker-pin" style="background:#b91c1c;border-color:#fef08a;">⚠ SUSPECT ${suspectT[0]}</div>`,
+          iconSize: [118, 24],
+          iconAnchor: [59, 32]
+        });
+        const mk = L.marker([suspectT[2], suspectT[3]], { icon: suspIcon, zIndexOffset: 1100 }).addTo(faultOverlayLayer);
+        mk.on('click', () => openTowerResume(seg, suspectT, `Tower Suspect (${suspectT[0]})`));
       }
 
+      // TITIK LDS Tower marker
+      if (ldsT) {
+        fitPoints.push([ldsT[2], ldsT[3]]);
+        const ldsIcon = L.divIcon({
+          className: '',
+          html: `<div class="src-marker-pin" style="background:#facc15;color:#0f172a;border-color:#0f172a;">⚡ LDS ${ldsT[0]}</div>`,
+          iconSize: [96, 24],
+          iconAnchor: [48, -6]
+        });
+        const mk = L.marker([ldsT[2], ldsT[3]], { icon: ldsIcon, zIndexOffset: 1150 }).addTo(faultOverlayLayer);
+        mk.on('click', () => openTowerResume(seg, ldsT, `Titik Sambaran LDS (${ldsT[0]})`));
+      }
+
+      // TITIK GPS LDS marker + dashed line to nearest tower
+      if (ldsGpsNearest) {
+        fitPoints.push([ldsGpsNearest.lat, ldsGpsNearest.lng]);
+        fitPoints.push([ldsGpsNearest.tower[2], ldsGpsNearest.tower[3]]);
+        L.polyline([[ldsGpsNearest.lat, ldsGpsNearest.lng], [ldsGpsNearest.tower[2], ldsGpsNearest.tower[3]]], {
+          color: '#eab308', weight: 2.5, dashArray: '5, 5'
+        }).addTo(faultOverlayLayer);
+        const gpsLdsIcon = L.divIcon({
+          className: '',
+          html: `<div class="src-marker-pin" style="background:#eab308;color:#0f172a;border-color:#ffffff;">⚡ TITIK LDS (±${Math.round(ldsGpsNearest.distKm * 1000)}m)</div>`,
+          iconSize: [132, 24],
+          iconAnchor: [66, 12]
+        });
+        const mk = L.marker([ldsGpsNearest.lat, ldsGpsNearest.lng], { icon: gpsLdsIcon, zIndexOffset: 1200 }).addTo(faultOverlayLayer);
+        mk.on('click', () => openTowerResume(seg, ldsGpsNearest.tower, `Titik GPS LDS (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`));
+      }
+
+      // Pulsing Primary Consensus Marker
+      if (kmEntries.length > 0) {
+        const pulseIcon = L.divIcon({
+          className: '',
+          html: `<div class="fault-pulse-wrap"><div class="fault-pulse-ring"></div><div class="fault-pulse-core"></div></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const faultMarker = L.marker([estLat, estLng], { icon: pulseIcon, zIndexOffset: 1050 }).addTo(faultOverlayLayer);
+        faultMarker.bindTooltip(`${primaryLabel} • Span ${tA[0]}–${tB[0]}`, { direction: 'top', offset: [0, -14] });
+        faultMarker.on('click', () => openTowerResume(seg, nearest.raw, faultInfoForDrawer));
+      }
+
+      // Update Landscape Bottom Resume Bar with Nearest Tower
+      openTowerResume(seg, nearest.raw, faultInfoForDrawer);
+
       if (shouldZoom) {
-        map.setView([estLat, estLng], 15, { animate: true });
-      } else {
-        map.panTo([estLat, estLng], { animate: true });
+        if (fitPoints.length > 1) {
+          map.fitBounds(fitPoints, { padding: [60, 60], maxZoom: 15 });
+        } else {
+          map.setView([estLat, estLng], 15, { animate: true });
+        }
       }
     }
 
