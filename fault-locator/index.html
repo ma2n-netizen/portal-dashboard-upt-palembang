@@ -2619,37 +2619,102 @@
         </div>
       `).join('');
 
-      // 6. Prepare Complete WhatsApp Report (DR/TWS/DE, Suspect, LDS + 1 nilai pentanahan + jenis binatang)
-      const nearbyCodes = nearby.slice(0, 6).map(x => x.code).join(', ');
-      const gndTxt = nm.g !== undefined ? `${nm.g} Ω (${nm.gs}${nm.gst ? ' - ' + nm.gst : ''})` : '-';
-      const geoTxt = `${nm.el !== undefined ? nm.el + ' mdpl' : '-'}${nm.tp ? ' / ' + nm.tp : ''}${nm.lu ? ' / ' + nm.lu : ''}${nm.rs ? ' / R-Soil ' + nm.rs + ' Ω·m' : ''}`;
-      const lpTxt = (nm.lp && nm.lp.length) ? nm.lp.join(', ') : 'Belum Terpasang';
-      const lpPlanTxt = (nm.lpr && nm.lpr.length) ? ` (Rencana: ${nm.lpr.join(', ')})` : '';
-      const abDevTxt = (nm.ab && nm.ab.length) ? nm.ab.join(', ') : 'Belum Terpasang';
-      const abRtlTxt = (nm.abrtl && nm.abrtl.length) ? ` | RTL: ${nm.abrtl.join(', ')}` : '';
+      // 6. Prepare Complete WhatsApp Report grouped by SISI AWAL & SISI AKHIR (DR / TWS / DE) + SUSPECT & LDS
+      const giAwalShort = ep.awal.replace(/\s*\(.*?\)\s*$/, '').trim();
+      const giAkhirShort = ep.akhir.replace(/\s*\(.*?\)\s*$/, '').trim();
+
+      function buildTowerDetailLines(towerArr) {
+        const m = towerArr[5] || {};
+        const a = formatAnimalStatusText(m);
+        const gnd = m.g !== undefined ? `${m.g} Ω (${m.gs}${m.gst ? ' - ' + m.gst : ''})` : 'Belum Ukur';
+        const geo = `${m.el !== undefined ? m.el + ' mdpl' : '-'}${m.tp ? ' / ' + m.tp : ''}${m.lu ? ' / ' + m.lu : ''}${m.rs ? ' / R-Soil ' + m.rs + ' Ω·m' : ''}`;
+        const lp = (m.lp && m.lp.length) ? m.lp.join(', ') : 'Belum Terpasang';
+        const lpPlan = (m.lpr && m.lpr.length) ? ` (Rencana: ${m.lpr.join(', ')})` : '';
+        const abDev = (m.ab && m.ab.length) ? m.ab.join(', ') : 'Belum Terpasang';
+        const abRtl = (m.abrtl && m.abrtl.length) ? ` | RTL: ${m.abrtl.join(', ')}` : '';
+        const tLat = towerArr[2].toFixed(6), tLng = towerArr[3].toFixed(6);
+        return [
+          `  ▸ Detail *${shortTowerLabel(towerArr[0])}* (${towerArr[0]}):`,
+          `    - Pentanahan : ${gnd}`,
+          `    - Geografis  : ${geo}`,
+          `    - Prot. Petir: ${lp}${lpPlan}`,
+          `    - Kerawanan  : ${a.rawanTxt}${a.evTxt}`,
+          `    - Anti Bntng : ${abDev}${abRtl}`,
+          `    - Koordinat  : ${tLat}, ${tLng}`,
+          `    - Google Maps: https://www.google.com/maps?q=${tLat},${tLng}`
+        ];
+      }
 
       const waLines = [
         `*ESTIMASI FAULT LOCATOR TRANSMISI — PLN UPT PALEMBANG*`,
-        `Penghantar : ${seg.id} (${seg.kv} kV)`
+        `Penghantar : ${seg.id} (${seg.kv} kV)`,
+        `Panjang    : ${seg.totalKm.toFixed(2)} km (${seg.count} Tower: ${seg.firstTower} s/d ${seg.lastTower})`
       ];
-      kmEntries.forEach(e => {
-        waLines.push(`${e.label.padEnd(10, ' ')} : ${e.inputKm.toFixed(2)} km → Span ${e.tA[0]}–${e.tB[0]} (Dekat ${e.nearestT[0]})`);
-      });
-      if (suspectT) waLines.push(`SUSPECT    : ${suspectT[0]} (KM ${suspectT[4].toFixed(2)})`);
-      if (ldsT) waLines.push(`TITIK LDS  : ${ldsT[0]} (KM ${ldsT[4].toFixed(2)})`);
-      if (ldsGpsNearest) waLines.push(`GPS LDS    : ${ldsGpsNearest.lat.toFixed(5)}, ${ldsGpsNearest.lng.toFixed(5)} (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari ${ldsGpsNearest.tower[0]})`);
-      waLines.push(
-        `Est. Span  : ${tA[0]} s/d ${tB[0]} (${distFromAM} m dari ${tA[0]})`,
-        `Twr Dekat  : ${nearest.code} (±${Math.round(nearest.diffKm * 1000)} m)`,
-        `Pentanahan : ${gndTxt}`,
-        `Geografis  : ${geoTxt}`,
-        `Prot. Petir: ${lpTxt}${lpPlanTxt}`,
-        `Kerawanan  : ${anim.rawanTxt}${anim.evTxt}`,
-        `Anti Bntng : ${abDevTxt}${abRtlTxt}`,
-        `Cek Radius : ${nearbyCodes}`,
-        `Koordinat  : ${estLat.toFixed(6)}, ${estLng.toFixed(6)}`,
-        `Google Maps: ${gmapsUrl}`
-      );
+
+      const awalEntries = kmEntries.filter(e => e.side === 'start');
+      const akhirEntries = kmEntries.filter(e => e.side === 'end');
+      const printedDetailCodes = new Set();
+      let secNo = 1;
+
+      if (awalEntries.length > 0) {
+        waLines.push('', `*${secNo++}. SISI AWAL — ${giAwalShort} (${seg.firstTower} → ${seg.lastTower})*`);
+        awalEntries.forEach(e => {
+          const src = e.label.split(' ')[1].padEnd(3, ' ');
+          waLines.push(`• ${src} (${e.inputKm.toFixed(2)} km) → *${shortTowerLabel(e.nearestT[0])}* (Span ${e.tA[0]}–${e.tB[0]}, ±${e.nearestDiffM} m)`);
+        });
+        const uniqueAwalTowers = [];
+        awalEntries.forEach(e => {
+          if (!uniqueAwalTowers.some(t => t[0] === e.nearestT[0])) uniqueAwalTowers.push(e.nearestT);
+        });
+        uniqueAwalTowers.forEach(tw => {
+          waLines.push(...buildTowerDetailLines(tw));
+          printedDetailCodes.add(tw[0]);
+        });
+      }
+
+      if (akhirEntries.length > 0) {
+        waLines.push('', `*${secNo++}. SISI AKHIR — ${giAkhirShort} (${seg.lastTower} → ${seg.firstTower})*`);
+        akhirEntries.forEach(e => {
+          const src = e.label.split(' ')[1].padEnd(3, ' ');
+          waLines.push(`• ${src} (${e.inputKm.toFixed(2)} km) → *${shortTowerLabel(e.nearestT[0])}* (Span ${e.tA[0]}–${e.tB[0]}, ±${e.nearestDiffM} m)`);
+        });
+        const uniqueAkhirTowers = [];
+        akhirEntries.forEach(e => {
+          if (!uniqueAkhirTowers.some(t => t[0] === e.nearestT[0])) uniqueAkhirTowers.push(e.nearestT);
+        });
+        uniqueAkhirTowers.forEach(tw => {
+          waLines.push(...buildTowerDetailLines(tw));
+          printedDetailCodes.add(tw[0]);
+        });
+      }
+
+      if (suspectT || ldsT || ldsGpsNearest) {
+        waLines.push('', `*${secNo++}. SUSPECT & TITIK LDS*`);
+        if (suspectT) {
+          waLines.push(`• SUSPECT   → *${shortTowerLabel(suspectT[0])}* (KM Awal ${suspectT[4].toFixed(2)} / Akhir ${Math.max(0, seg.totalKm - suspectT[4]).toFixed(2)})`);
+          if (!printedDetailCodes.has(suspectT[0])) {
+            waLines.push(...buildTowerDetailLines(suspectT));
+            printedDetailCodes.add(suspectT[0]);
+          }
+        }
+        if (ldsT) {
+          waLines.push(`• TITIK LDS → *${shortTowerLabel(ldsT[0])}* (KM Awal ${ldsT[4].toFixed(2)} / Akhir ${Math.max(0, seg.totalKm - ldsT[4]).toFixed(2)})`);
+          if (!printedDetailCodes.has(ldsT[0])) {
+            waLines.push(...buildTowerDetailLines(ldsT));
+            printedDetailCodes.add(ldsT[0]);
+          }
+        }
+        if (ldsGpsNearest) {
+          const glat = ldsGpsNearest.lat.toFixed(6), glng = ldsGpsNearest.lng.toFixed(6);
+          waLines.push(`• GPS LDS   → ${glat}, ${glng} (±${Math.round(ldsGpsNearest.distKm * 1000)} m dari *${shortTowerLabel(ldsGpsNearest.tower[0])}*)`);
+          waLines.push(`  Google Maps LDS: https://www.google.com/maps?q=${glat},${glng}`);
+          if (!printedDetailCodes.has(ldsGpsNearest.tower[0])) {
+            waLines.push(...buildTowerDetailLines(ldsGpsNearest.tower));
+            printedDetailCodes.add(ldsGpsNearest.tower[0]);
+          }
+        }
+      }
+
       lastReportText = waLines.join('\n');
 
       const faultInfoForDrawer = `${primaryLabel} • Span ${tA[0]}–${tB[0]}`;
@@ -2695,10 +2760,6 @@
       }).addTo(faultOverlayLayer);
 
       const fitPoints = [[estLat, estLng]];
-
-      // Parse clean GI names for Callout Cards (e.g. "KYUNG", "GMWNG")
-      const giAwalShort = ep.awal.replace(/\s*\(.*?\)\s*$/, '').trim();
-      const giAkhirShort = ep.akhir.replace(/\s*\(.*?\)\s*$/, '').trim();
 
       const tagStyles = {
         DR:  { bg: '#fef3c7', fg: '#b45309' },
