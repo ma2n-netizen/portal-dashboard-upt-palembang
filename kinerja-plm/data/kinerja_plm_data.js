@@ -1,5 +1,5 @@
 // Auto-generated from Google Sheets 'PEMANTAUAN KINERJA UP 2026' (Sheet PLM)
-// Updated: 2026-12-08 11:06 WIB
+// Updated: 2026-12-29 14:58 WIB
 window.KINERJA_PLM_DATA = {
   "meta": {
     "title": "PEMANTAUAN KINERJA UP 2026",
@@ -10,9 +10,9 @@ window.KINERJA_PLM_DATA = {
     "sheetUrl": "https://docs.google.com/spreadsheets/d/13wxx9wwyHlUEcoVJncQAqYeBpeboiDOzHi1Up-Ys87I/edit#gid=0",
     "activeMonth": 11,
     "activeMonthName": "November",
-    "activeValidasiCount": 0,
+    "activeValidasiCount": 35,
     "activeRealisasiCount": 35,
-    "updatedAt": "2026-12-08 11:06 WIB"
+    "updatedAt": "2026-12-29 14:58 WIB"
   },
   "months": [
     {
@@ -186,10 +186,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 0.2182,
           "r": 0.14,
-          "v": null,
+          "v": 0.0467,
           "t_raw": "0,2182",
           "r_raw": "0,1400",
-          "v_raw": ""
+          "v_raw": "0,0467"
         },
         "des": {
           "t": 0.238,
@@ -259,7 +259,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 1363.85,
               "r": 2141.68,
-              "v": null
+              "v": 2141.68
             },
             "des": {
               "t": 1363.85,
@@ -326,7 +326,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 2.0,
               "r": 3.0,
-              "v": null
+              "v": 1.0
             },
             "des": {
               "t": 4.0,
@@ -434,10 +434,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 0.0403,
           "r": 0.01,
-          "v": null,
+          "v": 0.0,
           "t_raw": "0,0403",
           "r_raw": "0,0100",
-          "v_raw": ""
+          "v_raw": "0,0000"
         },
         "des": {
           "t": 0.044,
@@ -507,7 +507,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 54.0,
               "r": 70.0,
-              "v": null
+              "v": 70.0
             },
             "des": {
               "t": 54.0,
@@ -574,7 +574,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 2.0,
               "r": 1.0,
-              "v": null
+              "v": 0.0
             },
             "des": {
               "t": 2.0,
@@ -682,10 +682,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 0.006,
           "r": 0.0,
-          "v": null,
+          "v": 0.0,
           "t_raw": "0,0060",
           "r_raw": "0,0000",
-          "v_raw": ""
+          "v_raw": "0,0000"
         },
         "des": {
           "t": 0.0065,
@@ -755,7 +755,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 81.0,
               "r": 81.0,
-              "v": null
+              "v": 114.0
             },
             "des": {
               "t": 81.0,
@@ -822,7 +822,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 0.0,
               "r": 0.0,
-              "v": null
+              "v": 0.0
             },
             "des": {
               "t": 1.0,
@@ -930,10 +930,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 8.338,
           "r": 1.69,
-          "v": null,
+          "v": 1.7143,
           "t_raw": "8,3380",
           "r_raw": "1,6900",
-          "v_raw": ""
+          "v_raw": "1,7143"
         },
         "des": {
           "t": 8.338,
@@ -1003,7 +1003,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": null,
               "r": 16.9,
-              "v": null
+              "v": 12.0
             },
             "des": {
               "t": null,
@@ -1070,7 +1070,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": null,
               "r": 10.0,
-              "v": null
+              "v": 7.0
             },
             "des": {
               "t": null,
@@ -1178,10 +1178,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 7.798,
           "r": 0.82,
-          "v": null,
+          "v": 0.0,
           "t_raw": "7,7980",
           "r_raw": "0,8200",
-          "v_raw": ""
+          "v_raw": "0,0000"
         },
         "des": {
           "t": 7.798,
@@ -1251,7 +1251,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": null,
               "r": 0.82,
-              "v": null
+              "v": 0.0
             },
             "des": {
               "t": null,
@@ -1318,7 +1318,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": null,
               "r": 1.0,
-              "v": null
+              "v": 0.0
             },
             "des": {
               "t": null,
@@ -1426,10 +1426,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 0.0972,
           "r": 0.03,
-          "v": null,
+          "v": 0.0179,
           "t_raw": "0,0972",
           "r_raw": "0,0300",
-          "v_raw": ""
+          "v_raw": "0,0179"
         },
         "des": {
           "t": 0.106,
@@ -1499,7 +1499,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 40.0,
               "r": 56.0,
-              "v": null
+              "v": 56.0
             },
             "des": {
               "t": 40.0,
@@ -1566,7 +1566,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 4.0,
               "r": 1.0,
-              "v": null
+              "v": 1.0
             },
             "des": {
               "t": 4.0,
@@ -1674,10 +1674,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 0.1118,
           "r": 0.01,
-          "v": null,
+          "v": 0.0093,
           "t_raw": "0,1118",
           "r_raw": "0,0100",
-          "v_raw": ""
+          "v_raw": "0,0093"
         },
         "des": {
           "t": 0.122,
@@ -1747,7 +1747,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 40.0,
               "r": 56.0,
-              "v": null
+              "v": 56.0
             },
             "des": {
               "t": 40.0,
@@ -1814,7 +1814,7 @@ window.KINERJA_PLM_DATA = {
             "nov": {
               "t": 4.47,
               "r": 0.25,
-              "v": null
+              "v": 0.52
             },
             "des": {
               "t": 4.88,
@@ -1922,10 +1922,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 99.85,
           "r": 99.93,
-          "v": null,
+          "v": 99.93,
           "t_raw": "99,8500",
           "r_raw": "99.93",
-          "v_raw": ""
+          "v_raw": "99,93"
         },
         "des": {
           "t": 99.85,
@@ -2035,10 +2035,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 99.74,
           "r": 99.87,
-          "v": null,
+          "v": 99.88,
           "t_raw": "99,7400",
           "r_raw": "99,8700",
-          "v_raw": ""
+          "v_raw": "99,88"
         },
         "des": {
           "t": 99.74,
@@ -2148,10 +2148,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 95.0,
           "r": 100.0,
-          "v": null,
+          "v": 99.1,
           "t_raw": "95,0000",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "99,10"
         },
         "des": {
           "t": 95.0,
@@ -2261,10 +2261,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 97.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "97,0000",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,00"
         },
         "des": {
           "t": 97.0,
@@ -2374,10 +2374,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 95.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "95,0000",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,00"
         },
         "des": {
           "t": 95.0,
@@ -2487,10 +2487,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 96.0,
           "r": 96.0,
-          "v": null,
+          "v": 96.0,
           "t_raw": "96",
           "r_raw": "96,0000",
-          "v_raw": ""
+          "v_raw": "96,0000"
         },
         "des": {
           "t": 96.0,
@@ -2600,10 +2600,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 98.0,
           "r": 98.0,
-          "v": null,
+          "v": 99.98,
           "t_raw": "98",
           "r_raw": "98,0000",
-          "v_raw": ""
+          "v_raw": "99,98"
         },
         "des": {
           "t": 98.0,
@@ -2713,10 +2713,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 199.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "199,0000",
-          "v_raw": ""
+          "v_raw": "100"
         },
         "des": {
           "t": 100.0,
@@ -2810,26 +2810,26 @@ window.KINERJA_PLM_DATA = {
         "sep": {
           "t": null,
           "r": 0.0,
-          "v": 1.0,
+          "v": 0.0,
           "t_raw": "",
           "r_raw": "0,0000",
-          "v_raw": "1"
+          "v_raw": "0"
         },
         "okt": {
           "t": null,
           "r": 0.0,
-          "v": 1.0,
+          "v": 0.0,
           "t_raw": "",
           "r_raw": "0,0000",
-          "v_raw": "1"
+          "v_raw": "0"
         },
         "nov": {
           "t": null,
           "r": 0.0,
-          "v": null,
+          "v": 0.0,
           "t_raw": "",
           "r_raw": "0,0000",
-          "v_raw": ""
+          "v_raw": "0"
         },
         "des": {
           "t": null,
@@ -2939,10 +2939,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": null,
           "r": 0.0,
-          "v": null,
+          "v": 0.0,
           "t_raw": "",
           "r_raw": "0,0000",
-          "v_raw": ""
+          "v_raw": "0"
         },
         "des": {
           "t": null,
@@ -3052,10 +3052,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": null,
           "r": 0.0,
-          "v": null,
+          "v": 1.0,
           "t_raw": "",
           "r_raw": "0,0000",
-          "v_raw": ""
+          "v_raw": "1"
         },
         "des": {
           "t": null,
@@ -3165,10 +3165,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -3278,10 +3278,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -3391,10 +3391,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 98.0,
           "r": 98.0,
-          "v": null,
+          "v": 98.0,
           "t_raw": "98",
           "r_raw": "98,0000",
-          "v_raw": ""
+          "v_raw": "98,0000"
         },
         "des": {
           "t": 98.0,
@@ -3504,10 +3504,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 98.0,
           "r": 98.0,
-          "v": null,
+          "v": 98.0,
           "t_raw": "98",
           "r_raw": "98,0000",
-          "v_raw": ""
+          "v_raw": "98,0000"
         },
         "des": {
           "t": 98.0,
@@ -3617,10 +3617,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 95.0,
           "r": 95.0,
-          "v": null,
+          "v": 95.0,
           "t_raw": "95",
           "r_raw": "95,0000",
-          "v_raw": ""
+          "v_raw": "95,0000"
         },
         "des": {
           "t": 95.0,
@@ -3730,10 +3730,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -3843,10 +3843,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 13679.1537,
           "r": 13679.1537,
-          "v": null,
+          "v": 13679.1537,
           "t_raw": "13679,1537",
           "r_raw": "13679,1537",
-          "v_raw": ""
+          "v_raw": "13679,1537"
         },
         "des": {
           "t": 13679.1537,
@@ -3956,10 +3956,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -4069,10 +4069,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 116.37,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "116,3700"
         },
         "des": {
           "t": 100.0,
@@ -4182,10 +4182,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 52.87,
           "t_raw": "100,0000",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "52,87%"
         },
         "des": {
           "t": 100.0,
@@ -4295,10 +4295,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 59.0,
           "r": 59.0,
-          "v": null,
+          "v": 24.0,
           "t_raw": "59",
           "r_raw": "59,0000",
-          "v_raw": ""
+          "v_raw": "24"
         },
         "des": {
           "t": 65.0,
@@ -4408,10 +4408,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 93.23,
           "t_raw": "100,00",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "93,23%"
         },
         "des": {
           "t": 100.0,
@@ -4521,10 +4521,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100,00",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -4634,10 +4634,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -4747,10 +4747,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -4860,10 +4860,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -4973,10 +4973,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -5086,10 +5086,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 100.0,
           "r": 100.0,
-          "v": null,
+          "v": 100.0,
           "t_raw": "100",
           "r_raw": "100,0000",
-          "v_raw": ""
+          "v_raw": "100,0000"
         },
         "des": {
           "t": 100.0,
@@ -5199,10 +5199,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 4.0,
           "r": 4.0,
-          "v": null,
+          "v": 4.0,
           "t_raw": "4,00",
           "r_raw": "4,0000",
-          "v_raw": ""
+          "v_raw": "4,0000"
         },
         "des": {
           "t": 4.0,
@@ -5312,10 +5312,10 @@ window.KINERJA_PLM_DATA = {
         "nov": {
           "t": 3.3,
           "r": 3.3,
-          "v": null,
+          "v": 3.3,
           "t_raw": "3,30",
           "r_raw": "3,3000",
-          "v_raw": ""
+          "v_raw": "3,3000"
         },
         "des": {
           "t": 3.3,
@@ -5330,15 +5330,6 @@ window.KINERJA_PLM_DATA = {
     }
   ],
   "anomalies": [
-    {
-      "severity": "critical",
-      "month": "November",
-      "cell": "AW12:AW70",
-      "indicator": "Seluruh Indikator (35 KPI)",
-      "column": "Validasi",
-      "value": "(0 terisi)",
-      "issue": "Kolom VALIDASI November masih kosong semua, padahal REALISASI sudah terisi (35 indikator). Rumus sheet menarik dari kolom VALIDASI sehingga nilai resmi sementara terbaca rendah."
-    },
     {
       "severity": "warning",
       "month": "November",
@@ -5395,12 +5386,30 @@ window.KINERJA_PLM_DATA = {
     },
     {
       "severity": "warning",
+      "month": "November",
+      "cell": "AW59",
+      "indicator": "f. Pengendalian NAC (Non Allowable Cost)",
+      "column": "Validasi",
+      "value": "52,87%",
+      "issue": "Mengandung simbol '%' ('52,87%')"
+    },
+    {
+      "severity": "warning",
       "month": "Oktober",
       "cell": "AT61",
       "indicator": "Maturity Level Manajemen Aset Sistem Transmisi",
       "column": "Validasi",
       "value": "91,15%",
       "issue": "Mengandung simbol '%' ('91,15%')"
+    },
+    {
+      "severity": "warning",
+      "month": "November",
+      "cell": "AW61",
+      "indicator": "Maturity Level Manajemen Aset Sistem Transmisi",
+      "column": "Validasi",
+      "value": "93,23%",
+      "issue": "Mengandung simbol '%' ('93,23%')"
     },
     {
       "severity": "warning",
