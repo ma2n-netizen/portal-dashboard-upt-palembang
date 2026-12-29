@@ -98,6 +98,41 @@
       border-color: #cbd5e1;
     }
     body.theme-pln .chip-idle:hover { background: #e2e8f0; }
+    body.theme-pln .main-nav-tab.active-pareto {
+      background: linear-gradient(135deg, #f43f5e, #e11d48) !important;
+      color: #ffffff !important;
+      border-color: #e11d48 !important;
+    }
+    body.theme-pln .main-nav-tab.active-tren {
+      background: linear-gradient(135deg, #0284c7, #00529b) !important;
+      color: #ffffff !important;
+      border-color: #00529b !important;
+    }
+    body.theme-pln .main-nav-tab.active-tower {
+      background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+      color: #ffffff !important;
+      border-color: #ea580c !important;
+    }
+    body.theme-pln .main-nav-tab.active-data {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+    }
+    body.theme-pln .year-chip.active {
+      background: linear-gradient(135deg, #00529b, #00a5b5) !important;
+      color: #ffffff !important;
+      border-color: #00529b !important;
+    }
+    body.theme-pln .year-chip-preset {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+    body.theme-pln .year-chip-preset.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+      color: #ffffff !important;
+      border-color: #ea580c !important;
+    }
     body.theme-pln .tbl-head {
       background: #eef5fc;
       color: #003b6f;
@@ -288,18 +323,18 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 1: PARETO UTAMA (80/20) ==================== -->
+    <!-- ==================== TAB 1: PARETO UTAMA (PER TAHUN) ==================== -->
     <section id="pane-pareto" class="space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Penyebab Gangguan (80/20)</h2>
+              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Penyebab Gangguan (Tahun per Tahun)</h2>
               <p class="text-[11px] text-muted-dyn">Klik batang grafik untuk memfilter penyebab tertentu</p>
             </div>
-            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600">Bar + % Kumulatif</span>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600" id="badgeCauseMode">Perbandingan Tahun</span>
           </div>
-          <div class="h-[310px]"><canvas id="chartParetoCause"></canvas></div>
+          <div class="h-[320px]"><canvas id="chartParetoCause"></canvas></div>
         </div>
 
         <div class="glass-card rounded-2xl p-4">
@@ -308,9 +343,9 @@
               <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Top 15 Penghantar / Segmen</h2>
               <p class="text-[11px] text-muted-dyn">Klik batang penghantar untuk memfilter segmen tersebut</p>
             </div>
-            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600">Top 15 + % Kumulatif</span>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600" id="badgeSegMode">Perbandingan Tahun</span>
           </div>
-          <div class="h-[310px]"><canvas id="chartParetoSeg"></canvas></div>
+          <div class="h-[320px]"><canvas id="chartParetoSeg"></canvas></div>
         </div>
       </div>
 
@@ -318,11 +353,11 @@
         <div class="glass-card rounded-2xl p-4 lg:col-span-2">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Gangguan per ULTG (Reclose vs Trip)</h2>
+              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Gangguan per ULTG (Tahun per Tahun)</h2>
               <p class="text-[11px] text-muted-dyn">Klik batang ULTG untuk memfilter wilayah kerja</p>
             </div>
           </div>
-          <div class="h-[280px]"><canvas id="chartParetoUltg"></canvas></div>
+          <div class="h-[290px]"><canvas id="chartParetoUltg"></canvas></div>
         </div>
 
         <div class="glass-card rounded-2xl p-4">
@@ -337,8 +372,8 @@
     <section id="pane-tren" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="glass-card rounded-2xl p-4">
-          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Tren Gangguan Bulanan (Jan–Des) per Tahun</h2>
-          <p class="text-[11px] text-muted-dyn mb-2">Perbandingan musiman kejadian gangguan antar tahun</p>
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Perbandingan Gangguan Bulanan (Jan–Des) per Tahun</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Grafik batang berdampingan antar tahun yang dipilih</p>
           <div class="h-[300px]"><canvas id="chartMonthlyTrend"></canvas></div>
         </div>
 
@@ -443,12 +478,36 @@
       'Lain-lain': '#64748b'
     };
 
+    const YEAR_COLORS = {
+      2021: '#64748b',
+      2022: '#06b6d4',
+      2023: '#8b5cf6',
+      2024: '#10b981',
+      2025: '#00529b',
+      2026: '#f97316'
+    };
+
     let RAW_DATA = window.PARETO_GANGGUAN_DATA || { events: [], impacts: [], years: [], ultgs: [], causes: [] };
-    let selectedYear = 'ALL';
+    let selectedYears = new Set(); // empty = Semua Tahun
     let activeTab = 'pareto';
     let filteredEvents = [];
     let filteredImpacts = [];
     const charts = {};
+
+    function getActiveYearsList() {
+      const allY = (RAW_DATA.years || []).slice().sort((a, b) => a - b);
+      if (selectedYears.size === 0) return allY;
+      return allY.filter(y => selectedYears.has(y));
+    }
+
+    function getYearPeriodLabel() {
+      const yrs = getActiveYearsList();
+      const allY = RAW_DATA.years || [];
+      if (selectedYears.size === 0 || yrs.length === allY.length) {
+        return allY.length ? `Semua Tahun (${allY[0]}–${allY[allY.length - 1]})` : 'Semua Tahun';
+      }
+      return yrs.length > 1 ? yrs.join(' vs ') : `Tahun ${yrs[0]}`;
+    }
 
     function init() {
       if (!RAW_DATA.events || RAW_DATA.events.length === 0) {
@@ -468,13 +527,23 @@
     }
 
     function populateFilterControls() {
-      // Year chips
+      // Multi-select Year chips + quick compare presets (e.g. 2025 vs 2026)
       const yc = document.getElementById('yearChips');
-      const chips = [`<button class="year-chip active px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="ALL" onclick="selectYear('ALL')">Semua Tahun</button>`];
-      (RAW_DATA.years || []).forEach(y => {
-        chips.push(`<button class="year-chip px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="${y}" onclick="selectYear('${y}')">${y}</button>`);
+      const allY = (RAW_DATA.years || []).slice().sort((a, b) => a - b);
+      const chips = [
+        `<button class="year-chip active px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="ALL" onclick="selectAllYears()">Semua Tahun</button>`
+      ];
+      if (allY.includes(2025) && allY.includes(2026)) {
+        chips.push(`<button class="year-chip year-chip-preset px-3 py-1 rounded-lg text-xs font-bold border" data-preset="2025-2026" onclick="selectYearPreset([2025,2026])">⚡ 2025 vs 2026</button>`);
+      }
+      if (allY.includes(2024) && allY.includes(2025) && allY.includes(2026)) {
+        chips.push(`<button class="year-chip year-chip-preset px-3 py-1 rounded-lg text-xs font-bold border" data-preset="2024-2025-2026" onclick="selectYearPreset([2024,2025,2026])">2024–2026</button>`);
+      }
+      allY.forEach(y => {
+        chips.push(`<button class="year-chip px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="${y}" onclick="toggleYear(${y})">${y}</button>`);
       });
       yc.innerHTML = chips.join('');
+      syncYearChipsUI();
 
       // ULTG
       const uSel = document.getElementById('fUltg');
@@ -490,17 +559,52 @@
       sSel.innerHTML = `<option value="ALL">Semua Penghantar (${segs.length})</option>` + segs.map(s => `<option value="${s}">${s}</option>`).join('');
     }
 
-    function selectYear(y) {
-      selectedYear = String(y);
+    function syncYearChipsUI() {
+      const allY = RAW_DATA.years || [];
+      const isAll = selectedYears.size === 0 || selectedYears.size === allY.length;
+      const key = Array.from(selectedYears).sort((a, b) => a - b).join('-');
       document.querySelectorAll('#yearChips .year-chip').forEach(b => {
-        b.classList.toggle('active', b.dataset.y === selectedYear);
+        if (b.dataset.y === 'ALL') {
+          b.classList.toggle('active', isAll);
+        } else if (b.dataset.preset) {
+          b.classList.toggle('active', !isAll && b.dataset.preset === key);
+        } else if (b.dataset.y) {
+          b.classList.toggle('active', !isAll && selectedYears.has(Number(b.dataset.y)));
+        }
       });
+    }
+
+    function selectAllYears() {
+      selectedYears.clear();
+      syncYearChipsUI();
+      applyFilters();
+    }
+
+    function selectYearPreset(arr) {
+      selectedYears = new Set(arr);
+      syncYearChipsUI();
+      applyFilters();
+    }
+
+    function toggleYear(y) {
+      const yr = Number(y);
+      const allY = RAW_DATA.years || [];
+      if (selectedYears.size === 0) {
+        selectedYears = new Set([yr]);
+      } else if (selectedYears.has(yr)) {
+        selectedYears.delete(yr);
+        if (selectedYears.size === 0) selectedYears.clear();
+      } else {
+        selectedYears.add(yr);
+        if (selectedYears.size === allY.length) selectedYears.clear();
+      }
+      syncYearChipsUI();
       applyFilters();
     }
 
     function resetFilters() {
-      selectedYear = 'ALL';
-      document.querySelectorAll('#yearChips .year-chip').forEach(b => b.classList.toggle('active', b.dataset.y === 'ALL'));
+      selectedYears.clear();
+      syncYearChipsUI();
       document.getElementById('fMonth').value = 'ALL';
       document.getElementById('fUltg').value = 'ALL';
       document.getElementById('fCause').value = 'ALL';
@@ -511,7 +615,7 @@
     }
 
     function matchCommonFilters(item) {
-      if (selectedYear !== 'ALL' && String(item.y) !== selectedYear) return false;
+      if (selectedYears.size > 0 && !selectedYears.has(Number(item.y))) return false;
       const fm = document.getElementById('fMonth').value;
       if (fm !== 'ALL' && String(item.m) !== fm) return false;
       const fu = document.getElementById('fUltg').value;
@@ -570,7 +674,7 @@
     function updateKPIs() {
       const n = filteredEvents.length;
       document.getElementById('kpiTotal').textContent = n.toLocaleString('id-ID');
-      document.getElementById('kpiTotalSub').textContent = selectedYear === 'ALL' ? 'Semua tahun aktif' : `Tahun ${selectedYear}`;
+      document.getElementById('kpiTotalSub').textContent = getYearPeriodLabel();
 
       const nRec = filteredEvents.filter(e => (e.st || '').toLowerCase() === 'reclose').length;
       const nTrip = filteredEvents.filter(e => (e.st || '').toLowerCase() === 'trip').length;
@@ -621,53 +725,49 @@
       if (charts[id]) { charts[id].destroy(); delete charts[id]; }
     }
 
-    /* ==================== TAB 1: PARETO UTAMA ==================== */
-    function buildParetoCombo(canvasId, entries, barColorFn, onBarClick) {
+    /* ==================== TAB 1: PARETO UTAMA (BAR TAHUN PER TAHUN, TANPA LINE) ==================== */
+    function buildParetoBarByYear(canvasId, entries, keyFn, singleColorFn, onBarClick) {
       destroyChart(canvasId);
-      const total = entries.reduce((a, b) => a + b[1], 0) || 1;
       const labels = entries.map(e => e[0]);
-      const counts = entries.map(e => e[1]);
-      let cum = 0;
-      const cumPct = counts.map(v => { cum += v; return Number(((cum / total) * 100).toFixed(1)); });
+      const activeYears = getActiveYearsList();
       const txtCol = chartTextColor();
       const gridCol = chartGridColor();
+      const fallbackPalette = ['#64748b', '#06b6d4', '#8b5cf6', '#10b981', '#00529b', '#f97316', '#e11d48'];
+
+      let datasets = [];
+      if (activeYears.length > 1) {
+        datasets = activeYears.map((y, idx) => {
+          const col = YEAR_COLORS[y] || fallbackPalette[idx % fallbackPalette.length];
+          return {
+            label: String(y),
+            data: labels.map(lbl => filteredEvents.filter(e => e.y === y && keyFn(e) === lbl).length),
+            backgroundColor: col,
+            borderRadius: 4,
+            datalabels: {
+              display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0 && activeYears.length <= 3,
+              anchor: 'end', align: 'top', color: txtCol,
+              font: { weight: 'bold', size: 9.5 },
+              formatter: v => v
+            }
+          };
+        });
+      } else {
+        datasets = [{
+          label: activeYears.length === 1 ? `Tahun ${activeYears[0]}` : 'Jumlah Gangguan',
+          data: entries.map(e => e[1]),
+          backgroundColor: labels.map((l, i) => singleColorFn(l, i)),
+          borderRadius: 6,
+          datalabels: {
+            anchor: 'end', align: 'top', color: txtCol,
+            font: { weight: 'bold', size: 10 },
+            formatter: v => v
+          }
+        }];
+      }
 
       charts[canvasId] = new Chart(document.getElementById(canvasId), {
-        data: {
-          labels,
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Jumlah Gangguan',
-              data: counts,
-              backgroundColor: labels.map((l, i) => barColorFn(l, i)),
-              borderRadius: 6,
-              yAxisID: 'y',
-              datalabels: {
-                anchor: 'end', align: 'top', color: txtCol,
-                font: { weight: 'bold', size: 10 },
-                formatter: v => v
-              }
-            },
-            {
-              type: 'line',
-              label: 'Kumulatif (%)',
-              data: cumPct,
-              borderColor: '#e11d48',
-              backgroundColor: '#e11d48',
-              borderWidth: 2.3,
-              pointRadius: 3.5,
-              tension: 0.25,
-              yAxisID: 'y1',
-              datalabels: {
-                display: (ctx) => ctx.dataIndex === 0 || ctx.dataIndex === cumPct.length - 1 || cumPct[ctx.dataIndex] >= 78 && cumPct[ctx.dataIndex] <= 86,
-                align: 'top', color: '#e11d48',
-                font: { weight: 'bold', size: 9.5 },
-                formatter: v => v + '%'
-              }
-            }
-          ]
-        },
+        type: 'bar',
+        data: { labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -680,18 +780,22 @@
           },
           scales: {
             x: { ticks: { color: txtCol, font: { size: 10 }, maxRotation: 38, minRotation: 0 }, grid: { display: false } },
-            y: { position: 'left', beginAtZero: true, ticks: { color: txtCol, font: { size: 10 } }, grid: { color: gridCol } },
-            y1: { position: 'right', min: 0, max: 105, ticks: { color: '#e11d48', font: { size: 10 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+            y: { beginAtZero: true, ticks: { color: txtCol, font: { size: 10 } }, grid: { color: gridCol } }
           }
         }
       });
     }
 
     function renderParetoTab() {
+      const modeText = getYearPeriodLabel();
+      document.getElementById('badgeCauseMode').textContent = modeText;
+      document.getElementById('badgeSegMode').textContent = modeText;
+
       const byCause = countBy(filteredEvents, e => e.pyb).slice(0, 12);
-      buildParetoCombo(
+      buildParetoBarByYear(
         'chartParetoCause',
         byCause,
+        e => e.pyb,
         (lbl) => CAUSE_COLORS[lbl] || '#0284c7',
         (cause) => {
           const sel = document.getElementById('fCause');
@@ -701,9 +805,10 @@
       );
 
       const bySeg = countBy(filteredEvents, e => e.seg).slice(0, 15);
-      buildParetoCombo(
+      buildParetoBarByYear(
         'chartParetoSeg',
         bySeg,
+        e => e.seg,
         (_, i) => i < 3 ? '#00529b' : (i < 7 ? '#0284c7' : '#38bdf8'),
         (seg) => {
           const sel = document.getElementById('fSeg');
@@ -712,26 +817,44 @@
         }
       );
 
-      // ULTG Stacked Bar
+      // ULTG Grouped Bar per Tahun (or Reclose/Trip if single year)
       destroyChart('chartParetoUltg');
       const ultgEntries = countBy(filteredEvents, e => e.u);
       const uLabels = ultgEntries.map(x => x[0].replace(/^ULTG\s+/i, ''));
       const uRaw = ultgEntries.map(x => x[0]);
-      const recData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'reclose').length);
-      const tripData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'trip').length);
-      const otherData = uRaw.map((u, idx) => ultgEntries[idx][1] - recData[idx] - tripData[idx]);
+      const activeYears = getActiveYearsList();
       const txtCol = chartTextColor();
+      const fallbackPalette = ['#64748b', '#06b6d4', '#8b5cf6', '#10b981', '#00529b', '#f97316'];
+
+      let ultgDatasets = [];
+      let isStacked = false;
+      if (activeYears.length > 1) {
+        ultgDatasets = activeYears.map((y, idx) => ({
+          label: String(y),
+          data: uRaw.map(u => filteredEvents.filter(e => e.u === u && e.y === y).length),
+          backgroundColor: YEAR_COLORS[y] || fallbackPalette[idx % fallbackPalette.length],
+          borderRadius: 4,
+          datalabels: {
+            display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0 && activeYears.length <= 3,
+            anchor: 'end', align: 'top', color: txtCol,
+            font: { size: 9.5, weight: 'bold' }
+          }
+        }));
+      } else {
+        isStacked = true;
+        const recData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'reclose').length);
+        const tripData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'trip').length);
+        const otherData = uRaw.map((u, idx) => ultgEntries[idx][1] - recData[idx] - tripData[idx]);
+        ultgDatasets = [
+          { label: 'Reclose', data: recData, backgroundColor: '#0284c7', borderRadius: 4, datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { size: 10, weight: 'bold' } } },
+          { label: 'Trip', data: tripData, backgroundColor: '#e11d48', borderRadius: 4, datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { size: 10, weight: 'bold' } } },
+          { label: 'Parsial / Lain', data: otherData, backgroundColor: '#f59e0b', borderRadius: 4, datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { size: 10, weight: 'bold' } } }
+        ];
+      }
 
       charts['chartParetoUltg'] = new Chart(document.getElementById('chartParetoUltg'), {
         type: 'bar',
-        data: {
-          labels: uLabels,
-          datasets: [
-            { label: 'Reclose', data: recData, backgroundColor: '#0284c7', borderRadius: 4 },
-            { label: 'Trip', data: tripData, backgroundColor: '#e11d48', borderRadius: 4 },
-            { label: 'Parsial / Lain', data: otherData, backgroundColor: '#f59e0b', borderRadius: 4 }
-          ]
-        },
+        data: { labels: uLabels, datasets: ultgDatasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -744,11 +867,11 @@
           },
           plugins: {
             legend: { labels: { color: txtCol, font: { size: 11 } } },
-            datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, color: '#ffffff', font: { size: 10, weight: 'bold' } }
+            tooltip: { mode: 'index', intersect: false }
           },
           scales: {
-            x: { stacked: true, ticks: { color: txtCol, font: { size: 10.5, weight: '600' } }, grid: { display: false } },
-            y: { stacked: true, beginAtZero: true, ticks: { color: txtCol }, grid: { color: chartGridColor() } }
+            x: { stacked: isStacked, ticks: { color: txtCol, font: { size: 10.5, weight: '600' } }, grid: { display: false } },
+            y: { stacked: isStacked, beginAtZero: true, ticks: { color: txtCol }, grid: { color: chartGridColor() } }
           }
         }
       });
@@ -782,16 +905,16 @@
       });
     }
 
-    /* ==================== TAB 2: TREN BULANAN & TAHUNAN ==================== */
+    /* ==================== TAB 2: TREN BULANAN & TAHUNAN (BAR CHART, TANPA LINE) ==================== */
     function renderTrendTab() {
       const txtCol = chartTextColor();
       const gridCol = chartGridColor();
-      const yrs = Array.from(new Set(filteredEvents.map(e => e.y))).sort();
-      const palette = ['#64748b', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#e11d48'];
+      const yrs = getActiveYearsList();
+      const palette = ['#64748b', '#06b6d4', '#8b5cf6', '#10b981', '#00529b', '#f97316'];
 
       destroyChart('chartMonthlyTrend');
       charts['chartMonthlyTrend'] = new Chart(document.getElementById('chartMonthlyTrend'), {
-        type: 'line',
+        type: 'bar',
         data: {
           labels: MONTHS_SHORT,
           datasets: yrs.map((y, idx) => {
@@ -800,11 +923,8 @@
             return {
               label: String(y),
               data: arr,
-              borderColor: palette[idx % palette.length],
-              backgroundColor: palette[idx % palette.length],
-              borderWidth: y === yrs[yrs.length - 1] ? 3 : 2,
-              tension: 0.28,
-              pointRadius: 3
+              backgroundColor: YEAR_COLORS[y] || palette[idx % palette.length],
+              borderRadius: 4
             };
           })
         },
@@ -813,7 +933,11 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { labels: { color: txtCol, font: { size: 11 } } },
-            datalabels: { display: false }
+            datalabels: {
+              display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0 && yrs.length <= 2,
+              anchor: 'end', align: 'top', color: txtCol,
+              font: { size: 9.5, weight: 'bold' }
+            }
           },
           scales: {
             x: { ticks: { color: txtCol }, grid: { display: false } },
@@ -1069,7 +1193,7 @@
       const topCauses = countBy(filteredEvents, e => e.pyb).slice(0, 5);
       const topSegs = countBy(filteredEvents, e => e.seg).slice(0, 5);
       const topUltgs = countBy(filteredEvents, e => e.u).slice(0, 5);
-      const periode = selectedYear === 'ALL' ? 'Semua Tahun (2021–2026)' : `Tahun ${selectedYear}`;
+      const periode = getYearPeriodLabel();
 
       const lines = [
         `*REKAP PARETO GANGGUAN TRANSMISI — PLN UPT PALEMBANG*`,
@@ -1109,7 +1233,8 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Pareto Gangguan');
-      XLSX.writeFile(wb, `Pareto_Gangguan_UPT_PLM_${selectedYear}.xlsx`);
+      const fileTag = getActiveYearsList().join('_') || 'ALL';
+      XLSX.writeFile(wb, `Pareto_Gangguan_UPT_PLM_${fileTag}.xlsx`);
       showToast('File Excel berhasil diunduh!');
     }
 
