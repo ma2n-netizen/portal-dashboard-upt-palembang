@@ -1046,13 +1046,13 @@
                 </div>
                 <h1 class="hero-title">Portal Terpadu Dashboard Evaluasi &amp; Keandalan Transmisi</h1>
                 <p class="hero-desc">
-                  Satu pintu akses pemantauan kinerja 2026, fault locator &amp; peta transmisi, analisa gangguan komponen simetris, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
+                  Satu pintu akses pemantauan kinerja 2026, pareto gangguan transmisi, fault locator &amp; peta transmisi, analisa gangguan komponen simetris, analisa proteksi petir LDS, kerawanan &amp; proteksi anti binatang,
                   monitoring tegakan (ROW), evaluasi anomali thermovisi, trend &amp; AHI MTU, monitoring penyaluran 2026, serta CUI Monitoring GI Serandang di seluruh wilayah kerja UPT Palembang (Sumsel &amp; Bangka Belitung).
                 </p>
               </div>
               <div class="hero-stats">
                 <div class="stat-box">
-                  <div class="stat-value" id="statModuleCount">10</div>
+                  <div class="stat-value" id="statModuleCount">11</div>
                   <div class="stat-label">Modul Dashboard</div>
                 </div>
                 <div class="stat-box">
@@ -1111,6 +1111,23 @@
           'Pemantauan pencapaian nilai & realisasi KPI bulanan 2026',
           'Perbandingan target vs realisasi per indikator kinerja UPT Palembang',
           'Visualisasi tren pencapaian kinerja dalam tampilan interaktif'
+        ]
+      },
+      {
+        id: 'pareto-gangguan',
+        title: 'Pareto Gangguan Transmisi',
+        shortTitle: 'Pareto Gangguan',
+        tag: 'Pareto 80/20',
+        badge: 'PRT',
+        subtitle: 'Analisa Pareto 80/20 penyebab gangguan (Petir, Binatang, Alat, PFL, Pohon), Top Penghantar, ULTG, tren multi-tahun & tower berulang (2021–2026)',
+        url: './pareto-gangguan/index.html?v=20261229-1',
+        accentGradient: 'linear-gradient(135deg, #e11d48 0%, #f59e0b 100%)',
+        iconSvg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line><path d="M4 11l6-5 6 3 4-4"></path></svg>`,
+        navIconSvg: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+        features: [
+          'Grafik Pareto 80/20 Penyebab, Top 15 Penghantar & ULTG (klik batang untuk filter)',
+          'Tren bulanan multi-tahun (2021–2026), heatmap penghantar & Top 20 tower berulang',
+          'Sync live Google Sheets (LIST GGN DAMPAK), Copy WA & Export Excel'
         ]
       },
       {

@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pareto Gangguan Transmisi — PT PLN (Persero) UPT Palembang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="data/pareto_gangguan_data.js?v=20261229-1"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --pln-navy: #002b54;
+      --pln-blue: #00529b;
+      --pln-cyan: #00a5b5;
+      --pln-yellow: #ffd100;
+      --pln-red: #e11d48;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(12px);
+    }
+    .main-nav-tab {
+      transition: all 0.2s ease;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .main-nav-tab.active-pareto {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+    }
+    .main-nav-tab.active-tren {
+      background: linear-gradient(135deg, #0284c7, #00529b);
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+    }
+    .main-nav-tab.active-tower {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0f172a !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
+    .main-nav-tab.active-data {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+    .year-chip {
+      transition: all 0.15s ease;
+    }
+    .year-chip.active {
+      background: linear-gradient(135deg, #00529b, #00a5b5);
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 3px 10px rgba(0, 82, 155, 0.35);
+      font-weight: 800;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+    /* ================= TEMA PLN CERAH (DEFAULT) ================= */
+    body.theme-pln {
+      background: linear-gradient(180deg, #e8f2fc 0%, #f4f8fc 45%, #eef4f9 100%);
+      color: #0f172a;
+    }
+    body.theme-pln .glass-card {
+      background: #ffffff;
+      border: 1px solid #d5e3f0;
+      box-shadow: 0 4px 14px rgba(0, 66, 128, 0.06);
+    }
+    body.theme-pln .top-header {
+      background: linear-gradient(95deg, #002b54 0%, #00529b 58%, #00a5b5 100%);
+      color: #ffffff;
+    }
+    body.theme-pln .text-muted-dyn { color: #475569; }
+    body.theme-pln .text-strong-dyn { color: #002b54; }
+    body.theme-pln .input-dyn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    body.theme-pln .chip-idle {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    body.theme-pln .chip-idle:hover { background: #e2e8f0; }
+    body.theme-pln .tbl-head {
+      background: #eef5fc;
+      color: #003b6f;
+    }
+    body.theme-pln .tbl-row { border-color: #e2e8f0; }
+    body.theme-pln .tbl-row:hover { background: #f0f9ff; }
+    body.theme-pln ::-webkit-scrollbar-track { background: #e8f2fc; }
+    body.theme-pln ::-webkit-scrollbar-thumb { background: #94a3b8; }
+
+    /* Dark Mode helpers */
+    body:not(.theme-pln) .top-header {
+      background: linear-gradient(95deg, #0f172a 0%, #1e293b 60%, #003b6f 100%);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    body:not(.theme-pln) .text-muted-dyn { color: #94a3b8; }
+    body:not(.theme-pln) .text-strong-dyn { color: #f8fafc; }
+    body:not(.theme-pln) .input-dyn {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    body:not(.theme-pln) .chip-idle {
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+    body:not(.theme-pln) .chip-idle:hover { background: #1e293b; }
+    body:not(.theme-pln) .tbl-head {
+      background: rgba(15, 23, 42, 0.9);
+      color: #38bdf8;
+    }
+    body:not(.theme-pln) .tbl-row { border-color: rgba(148, 163, 184, 0.14); }
+    body:not(.theme-pln) .tbl-row:hover { background: rgba(30, 41, 59, 0.7); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: #002b54;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-left: 4px solid #ffd100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="theme-pln min-h-screen">
+  <!-- HEADER -->
+  <header class="top-header sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1520px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#ffd100] text-[#002b54] flex items-center justify-center font-black shadow">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight leading-tight">
+            Dashboard Pareto Gangguan Transmisi — UPT Palembang &amp; Babel
+          </h1>
+          <p class="text-[11.5px] text-white/80" id="headerMeta">
+            Sumber: LIST GGN DAMPAK (2021–2026) • PT PLN (Persero) UIP3B Sumatera
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="syncLiveGSheet()" id="btnSyncLive" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition flex items-center gap-1.5">
+          <span>🔄</span> Sync Live GSheet
+        </button>
+        <button onclick="copySummaryWA()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition flex items-center gap-1.5">
+          <span>📋</span> Copy WA
+        </button>
+        <button onclick="exportExcel()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-900 shadow transition flex items-center gap-1.5">
+          <span>📥</span> Excel
+        </button>
+        <button onclick="toggleTheme()" id="btnTheme" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
+          🌙 Mode Gelap
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1520px] mx-auto px-4 py-4 space-y-4">
+    <!-- NAVIGATION TABS -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="main-nav-tab active-pareto px-4 py-2 rounded-xl text-xs md:text-sm font-bold chip-idle" data-tab="pareto" onclick="switchTab('pareto')">
+        📊 Pareto Utama (80/20)
+      </button>
+      <button class="main-nav-tab px-4 py-2 rounded-xl text-xs md:text-sm font-bold chip-idle" data-tab="tren" onclick="switchTab('tren')">
+        📈 Tren Bulanan &amp; Tahunan
+      </button>
+      <button class="main-nav-tab px-4 py-2 rounded-xl text-xs md:text-sm font-bold chip-idle" data-tab="tower" onclick="switchTab('tower')">
+        🗼 Pareto Tower &amp; GI Kritis
+      </button>
+      <button class="main-nav-tab px-4 py-2 rounded-xl text-xs md:text-sm font-bold chip-idle" data-tab="data" onclick="switchTab('data')">
+        📋 Rincian Data Gangguan
+      </button>
+    </div>
+
+    <!-- GLOBAL FILTER BAR -->
+    <section class="glass-card rounded-2xl p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5" id="yearChips"></div>
+        <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-600 hover:bg-rose-500 hover:text-white border border-rose-400/40 transition">
+          ↺ Reset Filter
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">Bulan</label>
+          <select id="fMonth" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold">
+            <option value="ALL">Semua Bulan</option>
+            <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+            <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+            <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">ULTG</label>
+          <select id="fUltg" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">Penyebab</label>
+          <select id="fCause" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">Status Gangguan</label>
+          <select id="fStatus" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold">
+            <option value="ALL">Semua Status</option>
+            <option value="Reclose">Reclose</option>
+            <option value="Trip">Trip</option>
+            <option value="Parsial">Line 1/2 Parsial</option>
+          </select>
+        </div>
+        <div class="col-span-2 md:col-span-1">
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">Penghantar / Segmen</label>
+          <select id="fSeg" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-rose-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">Total Kejadian</div>
+        <div class="text-2xl font-black text-strong-dyn mt-1" id="kpiTotal">0</div>
+        <div class="text-[11px] text-muted-dyn mt-0.5" id="kpiTotalSub">Kejadian fisik</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-sky-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">Reclose / Trip</div>
+        <div class="text-xl font-black text-strong-dyn mt-1" id="kpiStatus">0 / 0</div>
+        <div class="text-[11px] text-muted-dyn mt-0.5" id="kpiStatusSub">Rasio Reclose</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-amber-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">Penyebab #1</div>
+        <div class="text-lg font-black text-amber-600 mt-1 truncate" id="kpiTopCause">-</div>
+        <div class="text-[11px] text-muted-dyn mt-0.5" id="kpiTopCauseSub">0 kejadian (0%)</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-indigo-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">Penghantar #1</div>
+        <div class="text-sm font-black text-strong-dyn mt-1.5 truncate" id="kpiTopSeg">-</div>
+        <div class="text-[11px] text-muted-dyn mt-1" id="kpiTopSegSub">0 kejadian</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-emerald-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">ULTG #1</div>
+        <div class="text-base font-black text-strong-dyn mt-1 truncate" id="kpiTopUltg">-</div>
+        <div class="text-[11px] text-muted-dyn mt-0.5" id="kpiTopUltgSub">0 kejadian</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 border-l-4 border-l-cyan-500">
+        <div class="text-[11px] font-bold text-muted-dyn uppercase">Dampak Aset/Twr</div>
+        <div class="text-2xl font-black text-strong-dyn mt-1" id="kpiImpacts">0</div>
+        <div class="text-[11px] text-muted-dyn mt-0.5">Baris dampak tower/bay</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: PARETO UTAMA (80/20) ==================== -->
+    <section id="pane-pareto" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Penyebab Gangguan (80/20)</h2>
+              <p class="text-[11px] text-muted-dyn">Klik batang grafik untuk memfilter penyebab tertentu</p>
+            </div>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600">Bar + % Kumulatif</span>
+          </div>
+          <div class="h-[310px]"><canvas id="chartParetoCause"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Top 15 Penghantar / Segmen</h2>
+              <p class="text-[11px] text-muted-dyn">Klik batang penghantar untuk memfilter segmen tersebut</p>
+            </div>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600">Top 15 + % Kumulatif</span>
+          </div>
+          <div class="h-[310px]"><canvas id="chartParetoSeg"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-4 lg:col-span-2">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Gangguan per ULTG (Reclose vs Trip)</h2>
+              <p class="text-[11px] text-muted-dyn">Klik batang ULTG untuk memfilter wilayah kerja</p>
+            </div>
+          </div>
+          <div class="h-[280px]"><canvas id="chartParetoUltg"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Komposisi Status &amp; Sirkuit</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Proporsi Reclose, Trip, dan Gangguan 2 Line</p>
+          <div class="h-[260px]"><canvas id="chartStatusDonut"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TREN BULANAN & TAHUNAN ==================== -->
+    <section id="pane-tren" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Tren Gangguan Bulanan (Jan–Des) per Tahun</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Perbandingan musiman kejadian gangguan antar tahun</p>
+          <div class="h-[300px]"><canvas id="chartMonthlyTrend"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Komposisi Penyebab Gangguan per Tahun</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Proporsi Petir, Binatang, Alat, PFL, Pohon, dan Lainnya</p>
+          <div class="h-[300px]"><canvas id="chartYearlyCause"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Matriks Pareto Top 20 Penghantar × Tahun</h2>
+        <p class="text-[11px] text-muted-dyn mb-3">Intensitas warna menunjukkan frekuensi gangguan per tahun (diurutkan dari akumulasi tertinggi)</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse" id="heatmapTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PARETO TOWER & GI KRITIS ==================== -->
+    <section id="pane-tower" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Pareto Top 20 Tower / Aset Paling Sering Terganggu</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Berdasarkan catatan dampak aset pada LIST GGN DAMPAK</p>
+          <div class="h-[380px]"><canvas id="chartTopTowers"></canvas></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="text-sm font-extrabold text-strong-dyn mb-1">Pareto Top 15 Gardu Induk (GI) Terdampak</h2>
+          <p class="text-[11px] text-muted-dyn mb-2">Frekuensi kejadian gangguan per GI / pasangan GI</p>
+          <div class="h-[380px]"><canvas id="chartTopGI"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-extrabold text-strong-dyn mb-2">Daftar Tower Berulang (Prioritas Mitigasi Lapangan)</h2>
+        <div class="overflow-x-auto max-h-[380px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="tbl-head sticky top-0">
+              <tr>
+                <th class="p-2.5 font-bold">#</th>
+                <th class="p-2.5 font-bold">Nama Aset / Tower</th>
+                <th class="p-2.5 font-bold">Penghantar</th>
+                <th class="p-2.5 font-bold">ULTG</th>
+                <th class="p-2.5 font-bold text-center">Frekuensi</th>
+                <th class="p-2.5 font-bold">Penyebab Dominan</th>
+                <th class="p-2.5 font-bold">Kejadian Terakhir</th>
+              </tr>
+            </thead>
+            <tbody id="topTowersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RINCIAN DATA GANGGUAN ==================== -->
+    <section id="pane-data" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-strong-dyn">Daftar Rincian Kejadian Gangguan</h2>
+            <p class="text-[11px] text-muted-dyn" id="tableCountInfo">Menampilkan 0 kejadian</p>
+          </div>
+          <input type="text" id="fSearch" oninput="renderDataTable()" placeholder="Cari ID, Penghantar, GI, Tower, Indikasi, Detail..." class="input-dyn w-full md:w-80 h-9 px-3 rounded-lg border text-xs font-medium" />
+        </div>
+        <div class="overflow-x-auto max-h-[540px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="tbl-head sticky top-0 z-10">
+              <tr>
+                <th class="p-2.5 font-bold">ID</th>
+                <th class="p-2.5 font-bold">Tanggal</th>
+                <th class="p-2.5 font-bold">ULTG</th>
+                <th class="p-2.5 font-bold">Penghantar / Bay</th>
+                <th class="p-2.5 font-bold">Penyebab</th>
+                <th class="p-2.5 font-bold">Status</th>
+                <th class="p-2.5 font-bold">Tower / Temuan</th>
+                <th class="p-2.5 font-bold">Indikasi &amp; Detail</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const CAUSE_COLORS = {
+      'Petir': '#f59e0b',
+      'Binatang': '#10b981',
+      'Alat': '#6366f1',
+      'PFL': '#0ea5e9',
+      'Pohon': '#16a34a',
+      'Layangan': '#ec4899',
+      'Bencana Alam': '#dc2626',
+      'Lain-lain': '#64748b'
+    };
+
+    let RAW_DATA = window.PARETO_GANGGUAN_DATA || { events: [], impacts: [], years: [], ultgs: [], causes: [] };
+    let selectedYear = 'ALL';
+    let activeTab = 'pareto';
+    let filteredEvents = [];
+    let filteredImpacts = [];
+    const charts = {};
+
+    function init() {
+      if (!RAW_DATA.events || RAW_DATA.events.length === 0) {
+        showToast('Data gangguan belum dimuat.');
+        return;
+      }
+      updateHeaderMeta();
+      populateFilterControls();
+      applyFilters();
+    }
+
+    function updateHeaderMeta() {
+      const yrs = RAW_DATA.years || [];
+      const range = yrs.length ? `${yrs[0]}–${yrs[yrs.length - 1]}` : '-';
+      document.getElementById('headerMeta').textContent =
+        `Sumber: ${RAW_DATA.source || 'LIST GGN DAMPAK'} (${range}) • Update: ${RAW_DATA.generatedAt || '-'} • ${RAW_DATA.events.length} Kejadian`;
+    }
+
+    function populateFilterControls() {
+      // Year chips
+      const yc = document.getElementById('yearChips');
+      const chips = [`<button class="year-chip active px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="ALL" onclick="selectYear('ALL')">Semua Tahun</button>`];
+      (RAW_DATA.years || []).forEach(y => {
+        chips.push(`<button class="year-chip px-3 py-1 rounded-lg text-xs font-bold border chip-idle" data-y="${y}" onclick="selectYear('${y}')">${y}</button>`);
+      });
+      yc.innerHTML = chips.join('');
+
+      // ULTG
+      const uSel = document.getElementById('fUltg');
+      uSel.innerHTML = `<option value="ALL">Semua ULTG</option>` + (RAW_DATA.ultgs || []).map(u => `<option value="${u}">${u}</option>`).join('');
+
+      // Penyebab
+      const cSel = document.getElementById('fCause');
+      cSel.innerHTML = `<option value="ALL">Semua Penyebab</option>` + (RAW_DATA.causes || []).map(c => `<option value="${c}">${c}</option>`).join('');
+
+      // Segmen
+      const segs = Array.from(new Set(RAW_DATA.events.map(e => e.seg).filter(s => s && s !== '-'))).sort();
+      const sSel = document.getElementById('fSeg');
+      sSel.innerHTML = `<option value="ALL">Semua Penghantar (${segs.length})</option>` + segs.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function selectYear(y) {
+      selectedYear = String(y);
+      document.querySelectorAll('#yearChips .year-chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.y === selectedYear);
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      selectedYear = 'ALL';
+      document.querySelectorAll('#yearChips .year-chip').forEach(b => b.classList.toggle('active', b.dataset.y === 'ALL'));
+      document.getElementById('fMonth').value = 'ALL';
+      document.getElementById('fUltg').value = 'ALL';
+      document.getElementById('fCause').value = 'ALL';
+      document.getElementById('fStatus').value = 'ALL';
+      document.getElementById('fSeg').value = 'ALL';
+      document.getElementById('fSearch').value = '';
+      applyFilters();
+    }
+
+    function matchCommonFilters(item) {
+      if (selectedYear !== 'ALL' && String(item.y) !== selectedYear) return false;
+      const fm = document.getElementById('fMonth').value;
+      if (fm !== 'ALL' && String(item.m) !== fm) return false;
+      const fu = document.getElementById('fUltg').value;
+      if (fu !== 'ALL' && item.u !== fu) return false;
+      const fc = document.getElementById('fCause').value;
+      if (fc !== 'ALL' && item.pyb !== fc) return false;
+      const fs = document.getElementById('fStatus').value;
+      if (fs !== 'ALL') {
+        const st = (item.st || '').toLowerCase();
+        if (fs === 'Reclose' && st !== 'reclose') return false;
+        if (fs === 'Trip' && st !== 'trip') return false;
+        if (fs === 'Parsial' && !(st.includes('/') || st.includes('line'))) return false;
+      }
+      const fseg = document.getElementById('fSeg').value;
+      if (fseg !== 'ALL' && item.seg !== fseg) return false;
+      return true;
+    }
+
+    function applyFilters() {
+      filteredEvents = RAW_DATA.events.filter(matchCommonFilters);
+      filteredImpacts = RAW_DATA.impacts.filter(matchCommonFilters);
+      updateKPIs();
+      renderActiveTab();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const activeClasses = { pareto: 'active-pareto', tren: 'active-tren', tower: 'active-tower', data: 'active-data' };
+      document.querySelectorAll('.main-nav-tab').forEach(btn => {
+        btn.classList.remove('active-pareto', 'active-tren', 'active-tower', 'active-data');
+        if (btn.dataset.tab === tab) btn.classList.add(activeClasses[tab]);
+      });
+      ['pareto', 'tren', 'tower', 'data'].forEach(t => {
+        document.getElementById(`pane-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      renderActiveTab();
+    }
+
+    function renderActiveTab() {
+      if (activeTab === 'pareto') renderParetoTab();
+      else if (activeTab === 'tren') renderTrendTab();
+      else if (activeTab === 'tower') renderTowerTab();
+      else if (activeTab === 'data') renderDataTable();
+    }
+
+    function countBy(arr, keyFn) {
+      const m = new Map();
+      arr.forEach(item => {
+        const k = keyFn(item);
+        if (!k || k === '-') return;
+        m.set(k, (m.get(k) || 0) + 1);
+      });
+      return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
+    }
+
+    function updateKPIs() {
+      const n = filteredEvents.length;
+      document.getElementById('kpiTotal').textContent = n.toLocaleString('id-ID');
+      document.getElementById('kpiTotalSub').textContent = selectedYear === 'ALL' ? 'Semua tahun aktif' : `Tahun ${selectedYear}`;
+
+      const nRec = filteredEvents.filter(e => (e.st || '').toLowerCase() === 'reclose').length;
+      const nTrip = filteredEvents.filter(e => (e.st || '').toLowerCase() === 'trip').length;
+      document.getElementById('kpiStatus').textContent = `${nRec} / ${nTrip}`;
+      document.getElementById('kpiStatusSub').textContent = n ? `Reclose ${((nRec / n) * 100).toFixed(1)}%` : '-';
+
+      const byCause = countBy(filteredEvents, e => e.pyb);
+      if (byCause.length) {
+        const [c, cnt] = byCause[0];
+        document.getElementById('kpiTopCause').textContent = c;
+        document.getElementById('kpiTopCauseSub').textContent = `${cnt} kejadian (${((cnt / n) * 100).toFixed(1)}%)`;
+      } else {
+        document.getElementById('kpiTopCause').textContent = '-';
+        document.getElementById('kpiTopCauseSub').textContent = '0 kejadian';
+      }
+
+      const bySeg = countBy(filteredEvents, e => e.seg);
+      if (bySeg.length) {
+        const [s, cnt] = bySeg[0];
+        document.getElementById('kpiTopSeg').textContent = s;
+        document.getElementById('kpiTopSeg').title = s;
+        document.getElementById('kpiTopSegSub').textContent = `${cnt} kejadian (${((cnt / n) * 100).toFixed(1)}%)`;
+      } else {
+        document.getElementById('kpiTopSeg').textContent = '-';
+        document.getElementById('kpiTopSegSub').textContent = '0 kejadian';
+      }
+
+      const byUltg = countBy(filteredEvents, e => e.u);
+      if (byUltg.length) {
+        const [u, cnt] = byUltg[0];
+        document.getElementById('kpiTopUltg').textContent = u.replace(/^ULTG\s+/i, '');
+        document.getElementById('kpiTopUltgSub').textContent = `${cnt} kejadian (${((cnt / n) * 100).toFixed(1)}%)`;
+      } else {
+        document.getElementById('kpiTopUltg').textContent = '-';
+        document.getElementById('kpiTopUltgSub').textContent = '0 kejadian';
+      }
+
+      document.getElementById('kpiImpacts').textContent = filteredImpacts.length.toLocaleString('id-ID');
+    }
+
+    function chartTextColor() {
+      return document.body.classList.contains('theme-pln') ? '#334155' : '#cbd5e1';
+    }
+    function chartGridColor() {
+      return document.body.classList.contains('theme-pln') ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.14)';
+    }
+    function destroyChart(id) {
+      if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+    }
+
+    /* ==================== TAB 1: PARETO UTAMA ==================== */
+    function buildParetoCombo(canvasId, entries, barColorFn, onBarClick) {
+      destroyChart(canvasId);
+      const total = entries.reduce((a, b) => a + b[1], 0) || 1;
+      const labels = entries.map(e => e[0]);
+      const counts = entries.map(e => e[1]);
+      let cum = 0;
+      const cumPct = counts.map(v => { cum += v; return Number(((cum / total) * 100).toFixed(1)); });
+      const txtCol = chartTextColor();
+      const gridCol = chartGridColor();
+
+      charts[canvasId] = new Chart(document.getElementById(canvasId), {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Jumlah Gangguan',
+              data: counts,
+              backgroundColor: labels.map((l, i) => barColorFn(l, i)),
+              borderRadius: 6,
+              yAxisID: 'y',
+              datalabels: {
+                anchor: 'end', align: 'top', color: txtCol,
+                font: { weight: 'bold', size: 10 },
+                formatter: v => v
+              }
+            },
+            {
+              type: 'line',
+              label: 'Kumulatif (%)',
+              data: cumPct,
+              borderColor: '#e11d48',
+              backgroundColor: '#e11d48',
+              borderWidth: 2.3,
+              pointRadius: 3.5,
+              tension: 0.25,
+              yAxisID: 'y1',
+              datalabels: {
+                display: (ctx) => ctx.dataIndex === 0 || ctx.dataIndex === cumPct.length - 1 || cumPct[ctx.dataIndex] >= 78 && cumPct[ctx.dataIndex] <= 86,
+                align: 'top', color: '#e11d48',
+                font: { weight: 'bold', size: 9.5 },
+                formatter: v => v + '%'
+              }
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length && onBarClick) onBarClick(labels[els[0].index]);
+          },
+          plugins: {
+            legend: { labels: { color: txtCol, font: { size: 11, weight: '600' } } },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { ticks: { color: txtCol, font: { size: 10 }, maxRotation: 38, minRotation: 0 }, grid: { display: false } },
+            y: { position: 'left', beginAtZero: true, ticks: { color: txtCol, font: { size: 10 } }, grid: { color: gridCol } },
+            y1: { position: 'right', min: 0, max: 105, ticks: { color: '#e11d48', font: { size: 10 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function renderParetoTab() {
+      const byCause = countBy(filteredEvents, e => e.pyb).slice(0, 12);
+      buildParetoCombo(
+        'chartParetoCause',
+        byCause,
+        (lbl) => CAUSE_COLORS[lbl] || '#0284c7',
+        (cause) => {
+          const sel = document.getElementById('fCause');
+          sel.value = sel.value === cause ? 'ALL' : cause;
+          applyFilters();
+        }
+      );
+
+      const bySeg = countBy(filteredEvents, e => e.seg).slice(0, 15);
+      buildParetoCombo(
+        'chartParetoSeg',
+        bySeg,
+        (_, i) => i < 3 ? '#00529b' : (i < 7 ? '#0284c7' : '#38bdf8'),
+        (seg) => {
+          const sel = document.getElementById('fSeg');
+          sel.value = sel.value === seg ? 'ALL' : seg;
+          applyFilters();
+        }
+      );
+
+      // ULTG Stacked Bar
+      destroyChart('chartParetoUltg');
+      const ultgEntries = countBy(filteredEvents, e => e.u);
+      const uLabels = ultgEntries.map(x => x[0].replace(/^ULTG\s+/i, ''));
+      const uRaw = ultgEntries.map(x => x[0]);
+      const recData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'reclose').length);
+      const tripData = uRaw.map(u => filteredEvents.filter(e => e.u === u && (e.st || '').toLowerCase() === 'trip').length);
+      const otherData = uRaw.map((u, idx) => ultgEntries[idx][1] - recData[idx] - tripData[idx]);
+      const txtCol = chartTextColor();
+
+      charts['chartParetoUltg'] = new Chart(document.getElementById('chartParetoUltg'), {
+        type: 'bar',
+        data: {
+          labels: uLabels,
+          datasets: [
+            { label: 'Reclose', data: recData, backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: 'Trip', data: tripData, backgroundColor: '#e11d48', borderRadius: 4 },
+            { label: 'Parsial / Lain', data: otherData, backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (!els.length) return;
+            const clickedUltg = uRaw[els[0].index];
+            const sel = document.getElementById('fUltg');
+            sel.value = sel.value === clickedUltg ? 'ALL' : clickedUltg;
+            applyFilters();
+          },
+          plugins: {
+            legend: { labels: { color: txtCol, font: { size: 11 } } },
+            datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0, color: '#ffffff', font: { size: 10, weight: 'bold' } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: txtCol, font: { size: 10.5, weight: '600' } }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: txtCol }, grid: { color: chartGridColor() } }
+          }
+        }
+      });
+
+      // Status Donut
+      destroyChart('chartStatusDonut');
+      const bySt = countBy(filteredEvents, e => e.st);
+      const stCols = ['#0284c7', '#e11d48', '#f59e0b', '#8b5cf6', '#10b981'];
+      charts['chartStatusDonut'] = new Chart(document.getElementById('chartStatusDonut'), {
+        type: 'doughnut',
+        data: {
+          labels: bySt.map(x => x[0]),
+          datasets: [{ data: bySt.map(x => x[1]), backgroundColor: bySt.map((_, i) => stCols[i % stCols.length]), borderWidth: 2 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: txtCol, font: { size: 10.5 } } },
+            datalabels: {
+              color: '#ffffff',
+              font: { weight: 'bold', size: 10.5 },
+              formatter: (v, ctx) => {
+                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                return v / sum >= 0.05 ? `${v} (${Math.round((v / sum) * 100)}%)` : '';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* ==================== TAB 2: TREN BULANAN & TAHUNAN ==================== */
+    function renderTrendTab() {
+      const txtCol = chartTextColor();
+      const gridCol = chartGridColor();
+      const yrs = Array.from(new Set(filteredEvents.map(e => e.y))).sort();
+      const palette = ['#64748b', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#e11d48'];
+
+      destroyChart('chartMonthlyTrend');
+      charts['chartMonthlyTrend'] = new Chart(document.getElementById('chartMonthlyTrend'), {
+        type: 'line',
+        data: {
+          labels: MONTHS_SHORT,
+          datasets: yrs.map((y, idx) => {
+            const arr = new Array(12).fill(0);
+            filteredEvents.forEach(e => { if (e.y === y && e.m >= 1 && e.m <= 12) arr[e.m - 1]++; });
+            return {
+              label: String(y),
+              data: arr,
+              borderColor: palette[idx % palette.length],
+              backgroundColor: palette[idx % palette.length],
+              borderWidth: y === yrs[yrs.length - 1] ? 3 : 2,
+              tension: 0.28,
+              pointRadius: 3
+            };
+          })
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: txtCol, font: { size: 11 } } },
+            datalabels: { display: false }
+          },
+          scales: {
+            x: { ticks: { color: txtCol }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: txtCol }, grid: { color: gridCol } }
+          }
+        }
+      });
+
+      // Yearly Stacked by Cause
+      destroyChart('chartYearlyCause');
+      const topCauses = ['Petir', 'Binatang', 'Alat', 'PFL', 'Pohon', 'Layangan'];
+      const causeDatasets = [...topCauses, 'Lainnya'].map(c => ({
+        label: c,
+        backgroundColor: CAUSE_COLORS[c] || '#94a3b8',
+        borderRadius: 3,
+        data: yrs.map(y => filteredEvents.filter(e => e.y === y && (c === 'Lainnya' ? !topCauses.includes(e.pyb) : e.pyb === c)).length)
+      }));
+
+      charts['chartYearlyCause'] = new Chart(document.getElementById('chartYearlyCause'), {
+        type: 'bar',
+        data: { labels: yrs.map(String), datasets: causeDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: txtCol, font: { size: 10.5 } } },
+            datalabels: { display: (ctx) => ctx.dataset.data[ctx.dataIndex] >= 8, color: '#ffffff', font: { size: 9.5, weight: 'bold' } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: txtCol }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: txtCol }, grid: { color: gridCol } }
+          }
+        }
+      });
+
+      // Heatmap Table Top 20 Penghantar x Tahun
+      const topSegs = countBy(filteredEvents, e => e.seg).slice(0, 20);
+      const tbl = document.getElementById('heatmapTable');
+      let maxCell = 1;
+      const matrix = topSegs.map(([seg, tot]) => {
+        const counts = yrs.map(y => {
+          const c = filteredEvents.filter(e => e.seg === seg && e.y === y).length;
+          if (c > maxCell) maxCell = c;
+          return c;
+        });
+        return { seg, tot, counts };
+      });
+
+      let html = `<thead class="tbl-head"><tr><th class="p-2 text-left">Penghantar / Segmen</th>`;
+      yrs.forEach(y => { html += `<th class="p-2 text-center">${y}</th>`; });
+      html += `<th class="p-2 text-center">Total</th></tr></thead><tbody>`;
+      matrix.forEach(row => {
+        html += `<tr class="tbl-row border-b"><td class="p-2 font-bold text-strong-dyn whitespace-nowrap">${row.seg}</td>`;
+        row.counts.forEach(c => {
+          const alpha = c === 0 ? 0 : Math.min(0.85, 0.14 + (c / maxCell) * 0.72);
+          const bg = c === 0 ? '' : `background:rgba(225,29,72,${alpha.toFixed(2)});color:${alpha > 0.45 ? '#fff' : 'inherit'};`;
+          html += `<td class="p-2 text-center font-bold" style="${bg}">${c || '-'}</td>`;
+        });
+        html += `<td class="p-2 text-center font-black text-rose-600">${row.tot}</td></tr>`;
+      });
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+    }
+
+    /* ==================== TAB 3: PARETO TOWER & GI KRITIS ==================== */
+    function renderTowerTab() {
+      const txtCol = chartTextColor();
+      const gridCol = chartGridColor();
+
+      const validImpacts = filteredImpacts.filter(x => x.na && x.na !== '-' && x.nt && x.nt !== '-');
+      const byTowerMap = new Map();
+      validImpacts.forEach(x => {
+        const key = `${x.na}|${x.seg}`;
+        if (!byTowerMap.has(key)) {
+          byTowerMap.set(key, { na: x.na, nt: x.nt, seg: x.seg, u: x.u, count: 0, causes: {}, lastDt: x.dt });
+        }
+        const obj = byTowerMap.get(key);
+        obj.count++;
+        obj.causes[x.pyb] = (obj.causes[x.pyb] || 0) + 1;
+        if (x.dt > obj.lastDt) obj.lastDt = x.dt;
+      });
+      const topTowers = Array.from(byTowerMap.values()).sort((a, b) => b.count - a.count).slice(0, 20);
+
+      destroyChart('chartTopTowers');
+      charts['chartTopTowers'] = new Chart(document.getElementById('chartTopTowers'), {
+        type: 'bar',
+        data: {
+          labels: topTowers.map(t => `${t.nt} (${t.seg.replace(/^TRS\s*\d+\s*KV\s*/i, '').slice(0, 18)})`),
+          datasets: [{
+            label: 'Frekuensi Gangguan',
+            data: topTowers.map(t => t.count),
+            backgroundColor: topTowers.map((_, i) => i < 5 ? '#e11d48' : (i < 10 ? '#f59e0b' : '#0284c7')),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'right', color: txtCol, font: { weight: 'bold', size: 10 } }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: txtCol }, grid: { color: gridCol } },
+            y: { ticks: { color: txtCol, font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Top GI
+      const byGI = countBy(filteredEvents, e => e.gi).slice(0, 15);
+      destroyChart('chartTopGI');
+      charts['chartTopGI'] = new Chart(document.getElementById('chartTopGI'), {
+        type: 'bar',
+        data: {
+          labels: byGI.map(x => x[0].slice(0, 30)),
+          datasets: [{
+            label: 'Kejadian',
+            data: byGI.map(x => x[1]),
+            backgroundColor: '#00529b',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'right', color: txtCol, font: { weight: 'bold', size: 10 } }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: txtCol }, grid: { color: gridCol } },
+            y: { ticks: { color: txtCol, font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Table Top Towers
+      const tbody = document.getElementById('topTowersTableBody');
+      tbody.innerHTML = topTowers.map((t, idx) => {
+        const domCause = Object.entries(t.causes).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+        return `
+          <tr class="tbl-row border-b">
+            <td class="p-2.5 font-bold">${idx + 1}</td>
+            <td class="p-2.5 font-bold text-strong-dyn">${t.na}</td>
+            <td class="p-2.5">${t.seg}</td>
+            <td class="p-2.5">${t.u}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-600">${t.count}x</span></td>
+            <td class="p-2.5 font-semibold">${domCause}</td>
+            <td class="p-2.5 text-muted-dyn">${t.lastDt}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="7" class="p-6 text-center text-muted-dyn">Tidak ada data tower terdampak pada filter aktif.</td></tr>`;
+    }
+
+    /* ==================== TAB 4: RINCIAN DATA ==================== */
+    function renderDataTable() {
+      const q = (document.getElementById('fSearch').value || '').trim().toLowerCase();
+      const rows = q
+        ? filteredEvents.filter(e => `${e.id} ${e.dt} ${e.u} ${e.gi} ${e.seg} ${e.pyb} ${e.st} ${e.ind} ${e.det} ${(e.towers || []).join(' ')}`.toLowerCase().includes(q))
+        : filteredEvents;
+
+      document.getElementById('tableCountInfo').textContent = `Menampilkan ${Math.min(rows.length, 300)} dari ${rows.length} kejadian gangguan`;
+      const tbody = document.getElementById('dataTableBody');
+      tbody.innerHTML = rows.slice(0, 300).map(e => {
+        const col = CAUSE_COLORS[e.pyb] || '#64748b';
+        const stCls = (e.st || '').toLowerCase() === 'trip' ? 'bg-rose-500/15 text-rose-600' : 'bg-sky-500/15 text-sky-600';
+        return `
+          <tr class="tbl-row border-b align-top">
+            <td class="p-2 font-bold whitespace-nowrap">${e.id}</td>
+            <td class="p-2 whitespace-nowrap text-muted-dyn">${e.dt}</td>
+            <td class="p-2 whitespace-nowrap">${e.u.replace(/^ULTG\s+/i, '')}</td>
+            <td class="p-2 font-semibold text-strong-dyn">${e.seg}<div class="text-[10.5px] text-muted-dyn font-normal">${e.gi}</div></td>
+            <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold text-white" style="background:${col}">${e.pyb}</span></td>
+            <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${stCls}">${e.st}</span></td>
+            <td class="p-2 font-semibold">${(e.towers && e.towers.length) ? e.towers.join(', ') : '-'}</td>
+            <td class="p-2 max-w-md"><div class="font-semibold">${e.ind || '-'}</div><div class="text-[11px] text-muted-dyn">${e.det || ''}</div></td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="8" class="p-6 text-center text-muted-dyn">Tidak ada data yang cocok.</td></tr>`;
+    }
+
+    /* ==================== SYNC LIVE GSHEET, WA & EXCEL ==================== */
+    async function syncLiveGSheet() {
+      const btn = document.getElementById('btnSyncLive');
+      btn.disabled = true;
+      btn.textContent = '⏳ Menyinkronkan...';
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${RAW_DATA.sheetId}/gviz/tq?tqx=out:json&gid=${RAW_DATA.gid}`;
+        const res = await fetch(url);
+        const text = await res.text();
+        const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+        const parsed = JSON.parse(jsonStr);
+        const cols = parsed.table.cols.map(c => (c.label || '').trim());
+        const rows = parsed.table.rows || [];
+        const idx = name => cols.findIndex(c => c.toLowerCase().includes(name.toLowerCase()));
+        const cId = idx('id gangguan'), cDt = idx('tanggal'), cU = idx('ultg'), cGi = idx('gi'), cBay = idx('bay');
+        const cSeg = idx('segmen'), cTa = idx('tipe aset'), cNa = idx('nama aset'), cNt = idx('nomor tower');
+        const cLn = idx('line'), cSt = idx('status'), cPyb = idx('penyebab'), cInd = idx('indikasi'), cDet = idx('detail');
+
+        const val = (r, i) => (i >= 0 && r.c[i] && r.c[i].v !== null && r.c[i].v !== undefined) ? String(r.c[i].f || r.c[i].v).trim() : '';
+        const newImpacts = [];
+        const evMap = new Map();
+
+        rows.forEach(r => {
+          const id = val(r, cId), dt = val(r, cDt);
+          if (!id && !dt) return;
+          const m = dt.match(/(\d{4})-(\d{1,2})/) || dt.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          const y = m ? (m[1].length === 4 ? parseInt(m[1]) : parseInt(m[3])) : 0;
+          const mo = m ? parseInt(m[2]) : 0;
+          if (!y) return;
+          const u = val(r, cU) || '-', gi = val(r, cGi) || '-', bay = val(r, cBay) || '-';
+          const seg = val(r, cSeg) || '-', ta = val(r, cTa) || '-', na = val(r, cNa) || '-';
+          const nt = val(r, cNt) || '-', ln = val(r, cLn) || '-', st = val(r, cSt) || '-';
+          const pyb = (val(r, cPyb) || 'Belum Diketahui').replace(/^-$/, 'Belum Diketahui');
+          const ind = val(r, cInd), det = val(r, cDet);
+
+          newImpacts.push({ id, dt, y, m: mo, u, gi, seg, ta, na, nt, ln, st, pyb });
+          const evKey = `${id}|${seg}|${(ta === 'Trafo' || ta === 'Kopel') ? ta : 'PHT'}`;
+          if (!evMap.has(evKey)) {
+            evMap.set(evKey, { id, dt, y, m: mo, u, gi, bay, seg, ta, ln, st, pyb, ind, det, towers: [] });
+          }
+          if (nt && nt !== '-' && !evMap.get(evKey).towers.includes(nt)) evMap.get(evKey).towers.push(nt);
+        });
+
+        if (evMap.size > 0) {
+          const evs = Array.from(evMap.values()).sort((a, b) => b.dt.localeCompare(a.dt));
+          RAW_DATA.events = evs;
+          RAW_DATA.impacts = newImpacts;
+          RAW_DATA.years = Array.from(new Set(evs.map(e => e.y))).sort();
+          RAW_DATA.ultgs = Array.from(new Set(evs.map(e => e.u).filter(x => x && x !== '-'))).sort();
+          RAW_DATA.causes = Array.from(new Set(evs.map(e => e.pyb))).sort();
+          RAW_DATA.source = 'Google Sheets Live';
+          RAW_DATA.generatedAt = new Date().toLocaleString('id-ID');
+          updateHeaderMeta();
+          populateFilterControls();
+          applyFilters();
+          showToast(`Sync berhasil! ${evs.length} kejadian terbaru dimuat.`);
+        } else {
+          showToast('Tidak ada baris terbaca dari Google Sheets.');
+        }
+      } catch (e) {
+        showToast('Sync live gagal (pakai data lokal).');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔄</span> Sync Live GSheet';
+      }
+    }
+
+    function copySummaryWA() {
+      const n = filteredEvents.length;
+      if (!n) { showToast('Tidak ada data untuk disalin.'); return; }
+      const topCauses = countBy(filteredEvents, e => e.pyb).slice(0, 5);
+      const topSegs = countBy(filteredEvents, e => e.seg).slice(0, 5);
+      const topUltgs = countBy(filteredEvents, e => e.u).slice(0, 5);
+      const periode = selectedYear === 'ALL' ? 'Semua Tahun (2021–2026)' : `Tahun ${selectedYear}`;
+
+      const lines = [
+        `*REKAP PARETO GANGGUAN TRANSMISI — PLN UPT PALEMBANG*`,
+        `Periode : ${periode}`,
+        `Total   : *${n} kejadian* (${filteredImpacts.length} dampak aset/tower)`,
+        ``,
+        `*Top 5 Penyebab Gangguan:*`,
+        ...topCauses.map(([c, v], i) => `${i + 1}. ${c}: *${v}* (${((v / n) * 100).toFixed(1)}%)`),
+        ``,
+        `*Top 5 Penghantar / Segmen:*`,
+        ...topSegs.map(([s, v], i) => `${i + 1}. ${s}: *${v}*`),
+        ``,
+        `*Sebaran per ULTG:*`,
+        ...topUltgs.map(([u, v], i) => `${i + 1}. ${u}: *${v}*`)
+      ];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('Ringkasan Pareto WA tersalin!');
+      }).catch(() => showToast('Gagal menyalin otomatis.'));
+    }
+
+    function exportExcel() {
+      if (!filteredEvents.length) { showToast('Tidak ada data untuk diekspor.'); return; }
+      const rows = filteredEvents.map((e, i) => ({
+        No: i + 1,
+        'ID Gangguan': e.id,
+        Tanggal: e.dt,
+        ULTG: e.u,
+        GI: e.gi,
+        Penghantar: e.seg,
+        Penyebab: e.pyb,
+        Status: e.st,
+        Line: e.ln,
+        'Tower Terdampak': (e.towers || []).join(', '),
+        Indikasi: e.ind,
+        Detail: e.det
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Pareto Gangguan');
+      XLSX.writeFile(wb, `Pareto_Gangguan_UPT_PLM_${selectedYear}.xlsx`);
+      showToast('File Excel berhasil diunduh!');
+    }
+
+    function toggleTheme() {
+      const isPln = document.body.classList.toggle('theme-pln');
+      document.getElementById('btnTheme').textContent = isPln ? '🌙 Mode Gelap' : '☀️ Tema PLN';
+      renderActiveTab();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
