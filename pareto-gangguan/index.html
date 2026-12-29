@@ -254,7 +254,16 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+      <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-muted-dyn mb-1">Tipe Aset</label>
+          <select id="fAssetType" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold">
+            <option value="ALL">Semua Aset</option>
+            <option value="PHT">PHT (Penghantar)</option>
+            <option value="Trafo">Trafo / Kubikel</option>
+            <option value="Kopel">Kopel / Busbar</option>
+          </select>
+        </div>
         <div>
           <label class="block text-[11px] font-bold text-muted-dyn mb-1">Bulan</label>
           <select id="fMonth" onchange="applyFilters()" class="input-dyn w-full h-9 px-2.5 rounded-lg border text-xs font-semibold">
@@ -340,8 +349,8 @@
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h2 class="text-sm font-extrabold text-strong-dyn">Pareto Top 15 Penghantar / Segmen</h2>
-              <p class="text-[11px] text-muted-dyn">Klik batang penghantar untuk memfilter segmen tersebut</p>
+              <h2 class="text-sm font-extrabold text-strong-dyn" id="titleParetoSeg">Pareto Top 15 Penghantar / Segmen</h2>
+              <p class="text-[11px] text-muted-dyn" id="subParetoSeg">Klik batang penghantar untuk memfilter segmen tersebut</p>
             </div>
             <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600" id="badgeSegMode">Perbandingan Tahun</span>
           </div>
@@ -605,6 +614,7 @@
     function resetFilters() {
       selectedYears.clear();
       syncYearChipsUI();
+      document.getElementById('fAssetType').value = 'ALL';
       document.getElementById('fMonth').value = 'ALL';
       document.getElementById('fUltg').value = 'ALL';
       document.getElementById('fCause').value = 'ALL';
@@ -616,6 +626,13 @@
 
     function matchCommonFilters(item) {
       if (selectedYears.size > 0 && !selectedYears.has(Number(item.y))) return false;
+      const fat = document.getElementById('fAssetType').value;
+      if (fat !== 'ALL') {
+        const ta = (item.ta || '').trim();
+        if (fat === 'Trafo' && ta !== 'Trafo') return false;
+        if (fat === 'Kopel' && ta !== 'Kopel') return false;
+        if (fat === 'PHT' && (ta === 'Trafo' || ta === 'Kopel')) return false;
+      }
       const fm = document.getElementById('fMonth').value;
       if (fm !== 'ALL' && String(item.m) !== fm) return false;
       const fu = document.getElementById('fUltg').value;
@@ -804,13 +821,26 @@
         }
       );
 
-      const bySeg = countBy(filteredEvents, e => e.seg).slice(0, 15);
+      const fat = document.getElementById('fAssetType').value;
+      const isNonPht = (fat === 'Trafo' || fat === 'Kopel');
+      const segKeyFn = isNonPht
+        ? (e => `${e.gi}${e.bay && e.bay !== '-' ? ' — ' + e.bay : ''}`)
+        : (e => e.seg);
+
+      document.getElementById('titleParetoSeg').textContent = isNonPht
+        ? `Pareto Top 15 GI / Bay (${fat === 'Trafo' ? 'Trafo & Kubikel' : 'Kopel'})`
+        : 'Pareto Top 15 Penghantar / Segmen';
+      document.getElementById('subParetoSeg').textContent = isNonPht
+        ? 'Distribusi gangguan per Gardu Induk & Bay peralatan'
+        : 'Klik batang penghantar untuk memfilter segmen tersebut';
+
+      const bySeg = countBy(filteredEvents, segKeyFn).slice(0, 15);
       buildParetoBarByYear(
         'chartParetoSeg',
         bySeg,
-        e => e.seg,
+        segKeyFn,
         (_, i) => i < 3 ? '#00529b' : (i < 7 ? '#0284c7' : '#38bdf8'),
-        (seg) => {
+        isNonPht ? null : (seg) => {
           const sel = document.getElementById('fSeg');
           sel.value = sel.value === seg ? 'ALL' : seg;
           applyFilters();
@@ -1195,9 +1225,11 @@
       const topUltgs = countBy(filteredEvents, e => e.u).slice(0, 5);
       const periode = getYearPeriodLabel();
 
+      const fatVal = document.getElementById('fAssetType').value;
+      const assetLabel = fatVal === 'ALL' ? 'Semua Aset' : (fatVal === 'PHT' ? 'PHT (Penghantar)' : (fatVal === 'Trafo' ? 'Trafo / Kubikel' : 'Kopel / Busbar'));
       const lines = [
         `*REKAP PARETO GANGGUAN TRANSMISI — PLN UPT PALEMBANG*`,
-        `Periode : ${periode}`,
+        `Periode : ${periode} | Aset: ${assetLabel}`,
         `Total   : *${n} kejadian* (${filteredImpacts.length} dampak aset/tower)`,
         ``,
         `*Top 5 Penyebab Gangguan:*`,
