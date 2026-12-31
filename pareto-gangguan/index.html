@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="data/pareto_gangguan_data.js?v=20261231-1"></script>
+  <script src="data/pareto_gangguan_data.js?v=20261231-2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     :root {
@@ -1191,8 +1191,11 @@
           const y = m ? (m[1].length === 4 ? parseInt(m[1]) : parseInt(m[3])) : 0;
           const mo = m ? parseInt(m[2]) : 0;
           if (!y) return;
-          const u = val(r, cU) || '-', gi = val(r, cGi) || '-', bay = val(r, cBay) || '-';
-          const seg = val(r, cSeg) || '-', ta = val(r, cTa) || '-', na = val(r, cNa) || '-';
+          const seg = val(r, cSeg) || '-', bay = val(r, cBay) || '-';
+          const segNorm = seg.toUpperCase().replace(/\s+/g, '');
+          const u = (segNorm.includes('SDPTH-BRANG') || segNorm.includes('SJARO-BRANG')) ? 'ULTG BOOM BARU' : (val(r, cU) || '-');
+          const gi = val(r, cGi) || '-';
+          const ta = val(r, cTa) || '-', na = val(r, cNa) || '-';
           const nt = val(r, cNt) || '-', ln = val(r, cLn) || '-', st = val(r, cSt) || '-';
           const pyb = (val(r, cPyb) || 'Belum Diketahui').replace(/^-$/, 'Belum Diketahui');
           const ind = val(r, cInd), det = val(r, cDet);
