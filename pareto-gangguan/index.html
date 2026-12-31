@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="data/pareto_gangguan_data.js?v=20261229-1"></script>
+  <script src="data/pareto_gangguan_data.js?v=20261231-1"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     :root {
@@ -624,11 +624,22 @@
       applyFilters();
     }
 
+    function getEffectiveAssetType(item) {
+      const ta = (item.ta || '').trim();
+      if (ta && ta !== '-') return ta;
+      if (!item.seg || item.seg === '-') {
+        const b = (item.bay || '').toUpperCase();
+        if (b.includes('KOPEL') || b.includes('BUSBAR')) return 'Kopel';
+        if (/(INC|TD|TRF|TRAFO|IBT|KUBIKEL|CUBICLE)/.test(b)) return 'Trafo';
+      }
+      return ta || '-';
+    }
+
     function matchCommonFilters(item) {
       if (selectedYears.size > 0 && !selectedYears.has(Number(item.y))) return false;
       const fat = document.getElementById('fAssetType').value;
       if (fat !== 'ALL') {
-        const ta = (item.ta || '').trim();
+        const ta = getEffectiveAssetType(item);
         if (fat === 'Trafo' && ta !== 'Trafo') return false;
         if (fat === 'Kopel' && ta !== 'Kopel') return false;
         if (fat === 'PHT' && (ta === 'Trafo' || ta === 'Kopel')) return false;
@@ -1128,7 +1139,7 @@
     function renderDataTable() {
       const q = (document.getElementById('fSearch').value || '').trim().toLowerCase();
       const rows = q
-        ? filteredEvents.filter(e => `${e.id} ${e.dt} ${e.u} ${e.gi} ${e.seg} ${e.pyb} ${e.st} ${e.ind} ${e.det} ${(e.towers || []).join(' ')}`.toLowerCase().includes(q))
+        ? filteredEvents.filter(e => `${e.id} ${e.dt} ${e.u} ${e.gi} ${e.bay || ''} ${e.seg} ${e.pyb} ${e.st} ${e.ind} ${e.det} ${(e.towers || []).join(' ')}`.toLowerCase().includes(q))
         : filteredEvents;
 
       document.getElementById('tableCountInfo').textContent = `Menampilkan ${Math.min(rows.length, 300)} dari ${rows.length} kejadian gangguan`;
@@ -1136,12 +1147,13 @@
       tbody.innerHTML = rows.slice(0, 300).map(e => {
         const col = CAUSE_COLORS[e.pyb] || '#64748b';
         const stCls = (e.st || '').toLowerCase() === 'trip' ? 'bg-rose-500/15 text-rose-600' : 'bg-sky-500/15 text-sky-600';
+        const mainAssetLbl = (e.seg && e.seg !== '-') ? e.seg : (e.bay && e.bay !== '-' ? e.bay : '-');
         return `
           <tr class="tbl-row border-b align-top">
             <td class="p-2 font-bold whitespace-nowrap">${e.id}</td>
             <td class="p-2 whitespace-nowrap text-muted-dyn">${e.dt}</td>
             <td class="p-2 whitespace-nowrap">${e.u.replace(/^ULTG\s+/i, '')}</td>
-            <td class="p-2 font-semibold text-strong-dyn">${e.seg}<div class="text-[10.5px] text-muted-dyn font-normal">${e.gi}</div></td>
+            <td class="p-2 font-semibold text-strong-dyn">${mainAssetLbl}<div class="text-[10.5px] text-muted-dyn font-normal">${e.gi}</div></td>
             <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold text-white" style="background:${col}">${e.pyb}</span></td>
             <td class="p-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${stCls}">${e.st}</span></td>
             <td class="p-2 font-semibold">${(e.towers && e.towers.length) ? e.towers.join(', ') : '-'}</td>
